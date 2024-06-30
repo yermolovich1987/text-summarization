@@ -10,9 +10,11 @@ from langchain_community.document_loaders import TextLoader
 from langchain_community.embeddings.sentence_transformer import (
     SentenceTransformerEmbeddings,
 )
-from langchain_community.llms import GPT4All
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
+
+from langchain_community.llms import GPT4All
+from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
 
 import chromadb
 from chromadb.config import Settings
@@ -30,7 +32,7 @@ def print_hi(file_name):
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    testFile = "~/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
+    testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
     # loadedText = print_hi(testFile)
 
     loader = TextLoader(testFile)
@@ -62,4 +64,14 @@ if __name__ == '__main__':
 
     fetched_documents = db.as_retriever().get_relevant_documents("")
     print(f'Documents count {len(fetched_documents)}')
+
+    # Instantiate the model. Callbacks support token-wise streaming
+    callbacks = [StreamingStdOutCallbackHandler()]
+    llm = GPT4All(
+        model="/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf",
+        verbose=True,
+        max_tokens=16000,
+        backend="gptj",
+        device="gpu",
+        n_threads=8)
 
