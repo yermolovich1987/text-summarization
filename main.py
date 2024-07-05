@@ -20,6 +20,8 @@ from langchain.globals import set_verbose, set_debug
 import chromadb
 from chromadb.config import Settings
 
+import os
+
 
 def print_hi(file_name):
     file = open(file_name, "r")
@@ -40,11 +42,7 @@ def print_hi(file_name):
 #     )
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
-    # loadedText = print_hi(testFile)
-
+def load_and_split_documents(file_name: str):
     loader = TextLoader(testFile)
     documents = loader.load()
     print(f'Loaded {len(documents)} documents, {documents}')
@@ -57,6 +55,28 @@ if __name__ == '__main__':
     texts = text_splitter.split_documents(documents)
 
     print(f'Splitted documents count: {len(texts)}')
+    return texts
+
+# Press the green button in the gutter to run the script.
+if __name__ == '__main__':
+    testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
+    # loadedText = print_hi(testFile)
+
+    file_name = os.path.basename(testFile).split('/')[-1]
+    print(f'Extracted file name {file_name}')
+
+    # loader = TextLoader(testFile)
+    # documents = loader.load()
+    # print(f'Loaded {len(documents)} documents, {documents}')
+    #
+    # # Loading data from into VectorStore
+    # text_splitter = RecursiveCharacterTextSplitter(
+    #     chunk_size=1000,
+    #     chunk_overlap=200
+    # )
+    # texts = text_splitter.split_documents(documents)
+    #
+    # print(f'Splitted documents count: {len(texts)}')
 
     # create the open-source embedding function
     embedding_function = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
@@ -68,11 +88,25 @@ if __name__ == '__main__':
     )
     client = chromadb.PersistentClient(settings=settings, path=path)
 
-    vectordb = Chroma.from_documents(
+    vectordb = Chroma(
+        collection_name=file_name,
         client=client,
-        documents=texts,
-        embedding=embedding_function
+        embedding_function=embedding_function
     )
+
+    print(f'Number of documents in the collection {file_name} is: {vectordb._collection.count()}')
+
+    if (vectordb._collection.count() == 0):
+        documents = load_and_split_documents(file_name)
+        vectordb.add_documents(documents)
+        print("### Finished new documents loading")
+
+    # vectordb = Chroma.from_documents(
+    #     collection_name=file_name,
+    #     client=client,
+    #     documents=texts,
+    #     embedding=embedding_function
+    # )
 
     fetched_documents = vectordb.as_retriever().get_relevant_documents("")
     print(f'Documents count in vector DB: {len(fetched_documents)}')
