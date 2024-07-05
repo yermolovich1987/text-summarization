@@ -23,7 +23,7 @@ from chromadb.config import Settings
 import os
 
 
-def print_hi(file_name):
+def print_text_from_file(file_name):
     file = open(file_name, "r")
     text = file.read()
     file.close()
@@ -57,26 +57,10 @@ def load_and_split_documents(file_name: str):
     print(f'Splitted documents count: {len(texts)}')
     return texts
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
-    # loadedText = print_hi(testFile)
 
+def generate_summary_for_file(file_name: str):
     file_name = os.path.basename(testFile).split('/')[-1]
     print(f'Extracted file name {file_name}')
-
-    # loader = TextLoader(testFile)
-    # documents = loader.load()
-    # print(f'Loaded {len(documents)} documents, {documents}')
-    #
-    # # Loading data from into VectorStore
-    # text_splitter = RecursiveCharacterTextSplitter(
-    #     chunk_size=1000,
-    #     chunk_overlap=200
-    # )
-    # texts = text_splitter.split_documents(documents)
-    #
-    # print(f'Splitted documents count: {len(texts)}')
 
     # create the open-source embedding function
     embedding_function = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
@@ -100,13 +84,6 @@ if __name__ == '__main__':
         documents = load_and_split_documents(file_name)
         vectordb.add_documents(documents)
         print("### Finished new documents loading")
-
-    # vectordb = Chroma.from_documents(
-    #     collection_name=file_name,
-    #     client=client,
-    #     documents=texts,
-    #     embedding=embedding_function
-    # )
 
     fetched_documents = vectordb.as_retriever().get_relevant_documents("")
     print(f'Documents count in vector DB: {len(fetched_documents)}')
@@ -145,3 +122,11 @@ if __name__ == '__main__':
     response = qa_chain("please summarize this book")
     print(f'Response from LLM: {response}')
     print(f"The final result: " + response['result'])
+
+
+# Press the green button in the gutter to run the script.
+if __name__ == '__main__':
+    testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
+    # loadedText = print_text_from_file(testFile)
+
+    generate_summary_for_file(testFile)
