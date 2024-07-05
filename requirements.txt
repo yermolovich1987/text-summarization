@@ -15,6 +15,7 @@ chromadb==0.5.3
 click==8.1.7
 coloredlogs==15.0.1
 dataclasses-json==0.6.7
+decorator==4.4.2
 Deprecated==1.2.14
 dnspython==2.6.1
 email_validator==2.2.0
@@ -35,6 +36,8 @@ httpx==0.27.0
 huggingface-hub==0.23.4
 humanfriendly==10.0
 idna==3.7
+imageio==2.34.2
+imageio-ffmpeg==0.5.1
 importlib_metadata==7.1.0
 importlib_resources==6.4.0
 Jinja2==3.1.4
@@ -53,6 +56,7 @@ marshmallow==3.21.3
 mdurl==0.1.2
 mmh3==4.1.0
 monotonic==1.6
+moviepy==1.0.3
 mpmath==1.3.0
 multidict==6.0.5
 mypy-extensions==1.0.0
@@ -75,6 +79,7 @@ overrides==7.7.0
 packaging==24.1
 pillow==10.3.0
 posthog==3.5.0
+proglog==0.1.10
 protobuf==4.25.3
 pyasn1==0.6.0
 pyasn1_modules==0.4.0
@@ -86,6 +91,7 @@ pyproject_hooks==1.1.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.0.1
 python-multipart==0.0.9
+pytube==15.0.0
 PyYAML==6.0.1
 regex==2024.5.15
 requests==2.32.3
@@ -121,3 +127,5 @@ websockets==12.0
 wrapt==1.16.0
 yarl==1.9.4
 zipp==3.19.2
+
+youtube_transcript_api

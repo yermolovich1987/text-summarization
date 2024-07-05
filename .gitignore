@@ -168,3 +168,6 @@ dataset/**
 
 # Ignore idea-specific configs:
 .idea/**
+
+# Ignore program-specific files
+downloaded_files/**

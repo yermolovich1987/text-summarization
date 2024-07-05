@@ -22,6 +22,11 @@ from chromadb.config import Settings
 
 import os
 
+from pytube import YouTube
+import moviepy.editor as mp
+
+from youtube_transcript_api import YouTubeTranscriptApi
+
 
 def print_text_from_file(file_name):
     file = open(file_name, "r")
@@ -124,9 +129,43 @@ def generate_summary_for_file(file_name: str):
     print(f"The final result: " + response['result'])
 
 
+def download_youtube_audio(youtube_url, output_path):
+    # Create a YouTube object
+    yt = YouTube(youtube_url)
+
+    # Select the best audio stream
+    audio_stream = yt.streams.filter(only_audio=True).first()
+
+    # Download the audio stream to a temporary file
+    audio_stream.download(filename='temp_audio.mp4')
+
+    # Convert the downloaded file to MP3
+    clip = mp.AudioFileClip('temp_audio.mp4')
+    clip.write_audiofile(output_path)
+
+    # Remove the temporary MP4 file
+    clip.close()
+
+
+def load_transcript(video_id, output_file):
+    srt = YouTubeTranscriptApi.get_transcript(video_id)
+
+    with open(output_file, "a") as file:
+        for i in srt:
+            file.write(i['text'])
+
+
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
     # loadedText = print_text_from_file(testFile)
 
-    generate_summary_for_file(testFile)
+    # generate_summary_for_file(testFile)
+
+    youtube_video_id = "2qiVDb2s9qE"
+    youtube_video_url = f'https://www.youtube.com/watch?v={youtube_video_id}'
+    extracted_audio_file = f'downloaded_files/youtube/{youtube_video_id}.mp3'
+    extracted_subtitles_file = f'downloaded_files/youtube/{youtube_video_id}.txt'
+
+    download_youtube_audio(youtube_video_url, extracted_audio_file)
+    load_transcript(youtube_video_id, extracted_subtitles_file)
