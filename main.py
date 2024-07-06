@@ -27,6 +27,8 @@ import moviepy.editor as mp
 
 from youtube_transcript_api import YouTubeTranscriptApi
 
+import whisper
+
 
 def print_text_from_file(file_name):
     file = open(file_name, "r")
@@ -155,6 +157,15 @@ def load_transcript(video_id, output_file):
             file.write(i['text'])
 
 
+def transcribe_audio(path_to_audio, path_to_output_file):
+    model = whisper.load_model("large")
+    result = model.transcribe(path_to_audio, verbose=True)
+    print(result["text"])
+    file = open(path_to_output_file, "w")
+    file.write(result["text"])
+    file.close()
+
+
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
@@ -167,5 +178,8 @@ if __name__ == '__main__':
     extracted_audio_file = f'downloaded_files/youtube/{youtube_video_id}.mp3'
     extracted_subtitles_file = f'downloaded_files/youtube/{youtube_video_id}.txt'
 
-    download_youtube_audio(youtube_video_url, extracted_audio_file)
-    load_transcript(youtube_video_id, extracted_subtitles_file)
+    transcript_output_file = f'transcripts/youtube/{youtube_video_id}.txt'
+
+    # download_youtube_audio(youtube_video_url, extracted_audio_file)
+    # load_transcript(youtube_video_id, extracted_subtitles_file)
+    transcribe_audio(extracted_audio_file, transcript_output_file)
