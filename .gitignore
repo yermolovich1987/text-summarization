@@ -171,3 +171,5 @@ dataset/**
 
 # Ignore program-specific files
 downloaded_files/**
+transcripts/**
+llm_results/**
