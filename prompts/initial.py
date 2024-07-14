@@ -61,3 +61,16 @@ REDUCE_PROMPT_TEMPLATE_v1 = """Jste užitečný pomocník, který pomáhá shrno
 - Deduplikujte všechny informace, které vidíte
 - Témata vytahujte pouze z přepisu.
 """
+
+OOTB_PROMPT = """Write a concise summary of the following:
+
+"{text}"
+
+CONCISE SUMMARY:"""
+
+OOTB_PROMPT_TRANSLATE = """Write a concise summary of the following in Czech language. Do not provide english version 
+and do not provide additional information, just the one mentioned in text below:
+
+"{text}"
+
+"""

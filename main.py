@@ -22,6 +22,7 @@ from langchain.prompts.chat import (
     SystemMessagePromptTemplate,
     HumanMessagePromptTemplate
 )
+from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
 
@@ -37,8 +38,11 @@ from youtube_transcript_api import YouTubeTranscriptApi
 
 import whisper
 
+# using time module
+import time
+
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
-    REDUCE_PROMPT_TEMPLATE_v1
+    REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
 
 
 def print_text_from_file(file_name):
@@ -169,25 +173,28 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     set_verbose(True)
 
     # Start definition of chains
-    system_message_prompt_map = SystemMessagePromptTemplate.from_template(MAP_PROMPT_TEMPLATE_v1)
+    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(INITIAL_MAP_PROMPT_TEMPLATE)
+    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(MAP_PROMPT_TEMPLATE_v1)
 
-    human_template = "Transcript: {text}"  # Simply just pass the text as a human message
-    human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
+    # human_template = "Transcript: {text}"  # Simply just pass the text as a human message
+    # human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
+    #
+    # chat_prompt_map = ChatPromptTemplate.from_messages(messages=[system_message_prompt_map, human_message_prompt_map])
 
-    chat_prompt_map = ChatPromptTemplate.from_messages(messages=[system_message_prompt_map, human_message_prompt_map])
+    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(INITIAL_REDUCE_PROMPT_TEMPLATE)
+    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(REDUCE_PROMPT_TEMPLATE_v1)
 
-    system_message_prompt_map = SystemMessagePromptTemplate.from_template(REDUCE_PROMPT_TEMPLATE_v1)
-
-    human_template = "Transcript: {text}"  # Simply just pass the text as a human message
-    human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
-
-    chat_prompt_combine = ChatPromptTemplate.from_messages(
-        messages=[system_message_prompt_map, human_message_prompt_map])
+    # human_template = "Transcript: {text}"  # Simply just pass the text as a human message
+    # human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
+    #
+    # chat_prompt_combine = ChatPromptTemplate.from_messages(
+    #     messages=[system_message_prompt_map, human_message_prompt_map])
 
     chain = load_summarize_chain(llm,
                                  chain_type="map_reduce",
-                                 map_prompt=chat_prompt_map,
-                                 combine_prompt=chat_prompt_combine,
+                                 map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
+                                 combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
+                                                               input_variables=["text"]),
                                  verbose=True
                                  )
 
@@ -195,7 +202,7 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     # TODO read about details of how token_max works
     topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
     print(f'Response from LLM: {topics_found}')
-    store_text_into_file(f'./llm_results/{file_name}', topics_found)
+    store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
 
 
 def download_youtube_audio(youtube_url, output_path):
