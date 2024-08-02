@@ -111,7 +111,9 @@ sympy==1.12.1
 tenacity==8.4.2
 threadpoolctl==3.5.0
 tokenizers==0.19.1
-torch==2.3.1
+torch
+torchvision
+torchaudio
 tqdm==4.66.4
 transformers==4.42.3
 typer==0.12.3

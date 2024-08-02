@@ -41,6 +41,10 @@ import whisper
 # using time module
 import time
 
+# Use a pipeline as a high-level helper
+from transformers import pipeline
+from huggingface_hub import login
+
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
 
@@ -163,7 +167,7 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     llm = GPT4All(
         model="/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf",
         verbose=True,
-        max_tokens=4096,
+        max_tokens=10000,
         backend="gptj",
         device="gpu",
         n_threads=8)
@@ -195,7 +199,8 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
                                  map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
                                  combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
                                                                input_variables=["text"]),
-                                 verbose=True
+                                 verbose=True,
+                                 token_max=5000
                                  )
 
     documents = load_and_split_documents_v2(path_to_file)
@@ -203,6 +208,24 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
     print(f'Response from LLM: {topics_found}')
     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
+
+
+def generate_summary_via_map_transformers(path_to_file: str):
+    # login()
+    loader = TextLoader(path_to_file)
+    documents = loader.load()
+
+    messages = [
+        {"role": "system",
+         "content": "You are professional editor and translator, please provide a concise summarize of the text in czech language",
+         "role": "user",
+         "content": f"Text to summarize:'''\n{documents}\n'''"},
+    ]
+    pipe = pipeline("text-generation", model="CohereForAI/aya-23-8B", max_length=10000)
+    print(
+        f"#####   Start executing the pipeline, env variable os.environ['PYTORCH_ENABLE_MPS_FALLBACK']={os.environ['PYTORCH_ENABLE_MPS_FALLBACK']}")
+    result = pipe(messages)
+    print(f'#####   Response from LLM: {result}')
 
 
 def download_youtube_audio(youtube_url, output_path):
@@ -246,12 +269,14 @@ def store_text_into_file(path_to_output_file, result):
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
+    os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
     # testFile = "/Users/dmytro_iermolovych/programming/video_summarization/transcript/youtube/5dYghD5-bXw.txt"
     testFile = "./transcripts/youtube/2qiVDb2s9qE.txt"
     # loadedText = print_text_from_file(testFile)
 
     # generate_summary_via_staff_chain(testFile)
-    generate_summary_via_map_reduce_chain(testFile)
+    # generate_summary_via_map_reduce_chain(testFile)
+    generate_summary_via_map_transformers(testFile)
 
     youtube_video_id = "2qiVDb2s9qE"
     youtube_video_url = f'https://www.youtube.com/watch?v={youtube_video_id}'
