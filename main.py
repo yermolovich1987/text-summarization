@@ -8,8 +8,7 @@ from langchain_community.document_loaders import TextLoader
 from langchain_community.embeddings.sentence_transformer import (
     SentenceTransformerEmbeddings
 )
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.text_splitter import CharacterTextSplitter
+
 from langchain_community.vectorstores import Chroma
 
 from langchain_community.llms import GPT4All
@@ -47,6 +46,12 @@ from huggingface_hub import login
 
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
+from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
+
+LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
+LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
+AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/aya-23-8B-f16.gguf"
+GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/gpt4all-falcon-newbpe-q4_0.gguf"
 
 
 def print_text_from_file(file_name):
@@ -57,41 +62,6 @@ def print_text_from_file(file_name):
     # Use a breakpoint in the code line below to debug your script.
     print(f'Loaded text from file, {text}')
     return text
-
-
-def load_and_split_documents_v1(path_to_file: str):
-    loader = TextLoader(path_to_file)
-    documents = loader.load()
-    print(f'Loaded {len(documents)} documents, {documents}')
-
-    # Loading data from into VectorStore
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=200
-    )
-    texts = text_splitter.split_documents(documents)
-
-    print(f'Splitted documents count: {len(texts)}')
-    return texts
-
-
-def load_and_split_documents_v2(path_to_file: str):
-    loader = TextLoader(path_to_file)
-    documents = loader.load()
-    print(f'Loaded {len(documents)} documents, {documents}')
-
-    text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-        chunk_size=1024, chunk_overlap=0
-    )
-    # Loading data from into VectorStore
-    # text_splitter = RecursiveCharacterTextSplitter(
-    #     chunk_size=1000,
-    #     chunk_overlap=200
-    # )
-    texts = text_splitter.split_documents(documents)
-
-    print(f'Splitted documents count: {len(texts)}')
-    return texts
 
 
 def generate_summary_via_staff_chain(path_to_file: str):
@@ -127,7 +97,7 @@ def generate_summary_via_staff_chain(path_to_file: str):
     # Instantiate the model. Callbacks support token-wise streaming
     callbacks = [StreamingStdOutCallbackHandler()]
     llm = GPT4All(
-        model="/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf",
+        model=LLAMA_3_MODEL,
         verbose=True,
         max_tokens=2048,
         backend="gptj",
@@ -165,7 +135,7 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     print(f'Extracted file name {file_name}')
 
     llm = GPT4All(
-        model="/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf",
+        model=LLAMA_3_MODEL,
         verbose=True,
         max_tokens=10000,
         backend="gptj",
@@ -176,23 +146,37 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
     set_debug(True)
     set_verbose(True)
 
-    # Start definition of chains
-    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(INITIAL_MAP_PROMPT_TEMPLATE)
-    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(MAP_PROMPT_TEMPLATE_v1)
+    chain = load_summarize_chain(llm,
+                                 chain_type="map_reduce",
+                                 map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
+                                 combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
+                                                               input_variables=["text"]),
+                                 verbose=True,
+                                 token_max=5000
+                                 )
 
-    # human_template = "Transcript: {text}"  # Simply just pass the text as a human message
-    # human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
-    #
-    # chat_prompt_map = ChatPromptTemplate.from_messages(messages=[system_message_prompt_map, human_message_prompt_map])
+    documents = load_and_split_documents_v2(path_to_file)
+    # TODO read about details of how token_max works
+    topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
+    print(f'Response from LLM: {topics_found}')
+    store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
 
-    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(INITIAL_REDUCE_PROMPT_TEMPLATE)
-    # system_message_prompt_map = SystemMessagePromptTemplate.from_template(REDUCE_PROMPT_TEMPLATE_v1)
 
-    # human_template = "Transcript: {text}"  # Simply just pass the text as a human message
-    # human_message_prompt_map = HumanMessagePromptTemplate.from_template(human_template)
-    #
-    # chat_prompt_combine = ChatPromptTemplate.from_messages(
-    #     messages=[system_message_prompt_map, human_message_prompt_map])
+def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_local_model: str):
+    file_name = os.path.basename(path_to_file).split('/')[-1]
+    print(f'Extracted file name {file_name}')
+
+    llm = GPT4All(
+        model=path_to_local_model,
+        verbose=True,
+        max_tokens=10000,
+        backend="gptj",
+        device="gpu",
+        n_threads=8)
+
+    # Set verbose modes
+    set_debug(True)
+    set_verbose(True)
 
     chain = load_summarize_chain(llm,
                                  chain_type="map_reduce",
@@ -276,7 +260,8 @@ if __name__ == '__main__':
 
     # generate_summary_via_staff_chain(testFile)
     # generate_summary_via_map_reduce_chain(testFile)
-    generate_summary_via_map_transformers(testFile)
+    # generate_summary_via_map_transformers(testFile)
+    generate_summary_via_map_reduce_chain_with_model(testFile, AYA_MODEL)
 
     youtube_video_id = "2qiVDb2s9qE"
     youtube_video_url = f'https://www.youtube.com/watch?v={youtube_video_id}'
