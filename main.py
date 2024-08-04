@@ -48,7 +48,7 @@ from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_T
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 
-TOKEN_MAX_SIZE = 1024
+TOKEN_MAX_SIZE = 4096
 CHUNK_SIZE = 1024
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
@@ -265,7 +265,7 @@ if __name__ == '__main__':
     # generate_summary_via_staff_chain(testFile)
     # generate_summary_via_map_reduce_chain(testFile)
     # generate_summary_via_map_transformers(testFile)
-    generate_summary_via_map_reduce_chain_with_model(testFile, AYA_MODEL)
+    generate_summary_via_map_reduce_chain_with_model(testFile, LLAMA_3_MODEL)
 
     youtube_video_id = "2qiVDb2s9qE"
     youtube_video_url = f'https://www.youtube.com/watch?v={youtube_video_id}'
