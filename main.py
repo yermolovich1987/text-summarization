@@ -48,6 +48,9 @@ from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_T
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 
+TOKEN_MAX_SIZE = 1024
+CHUNK_SIZE = 1024
+
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
 AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/aya-23-8B-f16.gguf"
@@ -155,7 +158,7 @@ def generate_summary_via_map_reduce_chain(path_to_file: str):
                                  token_max=5000
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file)
+    documents = load_and_split_documents_v2(path_to_file, 1024)
     # TODO read about details of how token_max works
     topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
     print(f'Response from LLM: {topics_found}')
@@ -169,10 +172,10 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
     llm = GPT4All(
         model=path_to_local_model,
         verbose=True,
-        max_tokens=10000,
+        max_tokens=TOKEN_MAX_SIZE,
         backend="gptj",
         device="gpu",
-        n_threads=8)
+        n_threads=3)
 
     # Set verbose modes
     set_debug(True)
@@ -184,12 +187,13 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
                                  combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
                                                                input_variables=["text"]),
                                  verbose=True,
-                                 token_max=5000
+                                 token_max=TOKEN_MAX_SIZE
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file)
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE)
     # TODO read about details of how token_max works
-    topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
+    topics_found = chain.run({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE})
+    # topics_found = chain.run({"input_documents": documents})
     print(f'Response from LLM: {topics_found}')
     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
 

@@ -18,13 +18,13 @@ def load_and_split_documents_v1(path_to_file: str):
     return texts
 
 
-def load_and_split_documents_v2(path_to_file: str):
+def load_and_split_documents_v2(path_to_file: str, chunk_size: int):
     loader = TextLoader(path_to_file)
     documents = loader.load()
     print(f'Loaded {len(documents)} documents, {documents}')
 
     text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-        chunk_size=1024, chunk_overlap=0
+        chunk_size=chunk_size, chunk_overlap=0
     )
 
     texts = text_splitter.split_documents(documents)
