@@ -3,7 +3,6 @@
 # Press ⌃R to execute it or replace it with your code.
 # Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
 
-# from langchain.document_loaders import PyPDFLoader
 from langchain_community.document_loaders import TextLoader
 from langchain_community.embeddings.sentence_transformer import (
     SentenceTransformerEmbeddings
@@ -15,12 +14,6 @@ from langchain_community.llms import GPT4All
 from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
 from langchain.globals import set_verbose, set_debug
 
-# Chat Prompt templates for dynamic values
-from langchain.prompts.chat import (
-    ChatPromptTemplate,
-    SystemMessagePromptTemplate,
-    HumanMessagePromptTemplate
-)
 from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
@@ -35,8 +28,6 @@ import moviepy.editor as mp
 
 from youtube_transcript_api import YouTubeTranscriptApi
 
-import whisper
-
 # using time module
 import time
 
@@ -44,17 +35,22 @@ import time
 from transformers import pipeline
 from huggingface_hub import login
 
+from helpers.file_operations import store_text_into_file
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
+from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 
-TOKEN_MAX_SIZE = 4096
+TOKEN_MAX_SIZE = 2024
 CHUNK_SIZE = 1024
+TARGET_LENGTH = 1000
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
+LLAMA_3_1_WIDE_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct-128k-Q4_0.gguf"
 AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/aya-23-8B-f16.gguf"
 GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/gpt4all-falcon-newbpe-q4_0.gguf"
+ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
 
 
 def print_text_from_file(file_name):
@@ -133,36 +129,36 @@ def generate_summary_via_staff_chain(path_to_file: str):
     print(f"The final result: " + response['result'])
 
 
-def generate_summary_via_map_reduce_chain(path_to_file: str):
-    file_name = os.path.basename(path_to_file).split('/')[-1]
-    print(f'Extracted file name {file_name}')
-
-    llm = GPT4All(
-        model=LLAMA_3_MODEL,
-        verbose=True,
-        max_tokens=10000,
-        backend="gptj",
-        device="gpu",
-        n_threads=8)
-
-    # Set verbose modes
-    set_debug(True)
-    set_verbose(True)
-
-    chain = load_summarize_chain(llm,
-                                 chain_type="map_reduce",
-                                 map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
-                                 combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
-                                                               input_variables=["text"]),
-                                 verbose=True,
-                                 token_max=5000
-                                 )
-
-    documents = load_and_split_documents_v2(path_to_file, 1024)
-    # TODO read about details of how token_max works
-    topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
-    print(f'Response from LLM: {topics_found}')
-    store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
+# def generate_summary_via_map_reduce_chain(path_to_file: str):
+#     file_name = os.path.basename(path_to_file).split('/')[-1]
+#     print(f'Extracted file name {file_name}')
+#
+#     llm = GPT4All(
+#         model=LLAMA_3_MODEL,
+#         verbose=True,
+#         max_tokens=10000,
+#         backend="gptj",
+#         device="gpu",
+#         n_threads=8)
+#
+#     # Set verbose modes
+#     set_debug(True)
+#     set_verbose(True)
+#
+#     chain = load_summarize_chain(llm,
+#                                  chain_type="map_reduce",
+#                                  map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
+#                                  combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
+#                                                                input_variables=["text"]),
+#                                  verbose=True,
+#                                  token_max=5000
+#                                  )
+#
+#     documents = load_and_split_documents_v2(path_to_file, 1024)
+#     # TODO read about details of how token_max works
+#     topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
+#     print(f'Response from LLM: {topics_found}')
+#     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
 
 
 def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_local_model: str):
@@ -175,7 +171,7 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
         max_tokens=TOKEN_MAX_SIZE,
         backend="gptj",
         device="gpu",
-        n_threads=3)
+        n_threads=1)
 
     # Set verbose modes
     set_debug(True)
@@ -196,6 +192,68 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
     # topics_found = chain.run({"input_documents": documents})
     print(f'Response from LLM: {topics_found}')
     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
+
+
+def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_local_model: str):
+    file_name = os.path.basename(path_to_file).split('/')[-1]
+    print(f'Extracted file name {file_name}')
+
+    llm = GPT4All(
+        model=path_to_local_model,
+        verbose=True,
+        max_tokens=TOKEN_MAX_SIZE,
+        backend="gptj",
+        device="gpu",
+        n_threads=5)
+
+    # Set verbose modes
+    set_debug(True)
+    set_verbose(True)
+
+    prompt_template = """Act as a professional technical meeting minutes writer. 
+    Tone: formal
+    Format: Technical meeting summary
+    Length:  200 ~ 300
+    Tasks:
+    - highlight action items and owners
+    - highlight the agreements
+    - Use bullet points if needed
+    {text}
+    CONCISE SUMMARY IN ENGLISH:"""
+    PROMPT = PromptTemplate(template=prompt_template, input_variables=["text"])
+    refine_template = (
+        "Your job is to produce a final summary\n"
+        "We have provided an existing summary up to a certain point: {existing_answer}\n"
+        "We have the opportunity to refine the existing summary"
+        "(only if needed) with some more context below.\n"
+        "------------\n"
+        "{text}\n"
+        "------------\n"
+        f"Given the new context, refine the original summary in English within {TARGET_LENGTH} words: following the format"
+        "Participants: <participants>"
+        "Discussed: <Discussed-items>"
+        "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"
+        "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
+    )
+    refine_prompt = PromptTemplate(
+        input_variables=["existing_answer", "text"],
+        template=refine_template,
+    )
+
+    chain = load_summarize_chain(llm,
+                                 chain_type="refine",
+                                 return_intermediate_steps=True,
+                                 question_prompt=PROMPT,
+                                 refine_prompt=refine_prompt,
+                                 verbose=True
+                                 )
+
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE)
+    # TODO read about details of how token_max works
+    llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
+    # topics_found = chain.run({"input_documents": documents})
+    print(f'Response from LLM: {llm_response}')
+    store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', llm_response['output_text'])
 
 
 def generate_summary_via_map_transformers(path_to_file: str):
@@ -242,17 +300,11 @@ def load_transcript(video_id, output_file):
             file.write(i['text'])
 
 
-def transcribe_audio(path_to_audio, path_to_output_file):
-    model = whisper.load_model("large")
-    result = model.transcribe(path_to_audio, verbose=True)
-    print(result["text"])
-    store_text_into_file(path_to_output_file, result["text"])
-
-
-def store_text_into_file(path_to_output_file, result):
-    file = open(path_to_output_file, "w")
-    file.write(result)
-    file.close()
+# def transcribe_audio(path_to_audio, path_to_output_file):
+#     model = whisper.load_model("large")
+#     result = model.transcribe(path_to_audio, verbose=True)
+#     print(result["text"])
+#     store_text_into_file(path_to_output_file, result["text"])
 
 
 # Press the green button in the gutter to run the script.
@@ -265,7 +317,7 @@ if __name__ == '__main__':
     # generate_summary_via_staff_chain(testFile)
     # generate_summary_via_map_reduce_chain(testFile)
     # generate_summary_via_map_transformers(testFile)
-    generate_summary_via_map_reduce_chain_with_model(testFile, LLAMA_3_MODEL)
+    # generate_summary_via_map_reduce_chain_with_model(testFile, LLAMA_3_1_WIDE_MODEL)
 
     youtube_video_id = "2qiVDb2s9qE"
     youtube_video_url = f'https://www.youtube.com/watch?v={youtube_video_id}'
@@ -277,3 +329,14 @@ if __name__ == '__main__':
     # download_youtube_audio(youtube_video_url, extracted_audio_file)
     # load_transcript(youtube_video_id, extracted_subtitles_file)
     # transcribe_audio(extracted_audio_file, transcript_output_file)
+
+    ### === Experiments with custom meetings
+    test_meeting_name = "nux_2024-07-22T08_59_40.603Z_(Investika status)"
+    test_meeting_recording = ROOT_FOLDER_FOR_MEETING_RECORDINGS + test_meeting_name + ".webm"
+    extracted_meeting_file = f'downloaded_files/local/{test_meeting_name}.mp3'
+    transcript_local_output_file = f'transcripts/local/{test_meeting_name}.txt'
+
+    # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
+    # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
+    # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
