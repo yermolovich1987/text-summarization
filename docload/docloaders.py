@@ -31,3 +31,18 @@ def load_and_split_documents_v2(path_to_file: str, chunk_size: int):
 
     print(f'Splitted documents count: {len(texts)}')
     return texts
+
+
+def load_and_split_documents_v2(path_to_file: str, chunk_size: int, chunk_overlap: int):
+    loader = TextLoader(path_to_file)
+    documents = loader.load()
+    print(f'Loaded {len(documents)} documents, {documents}')
+
+    text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
+        chunk_size=chunk_size, chunk_overlap=chunk_overlap
+    )
+
+    texts = text_splitter.split_documents(documents)
+
+    print(f'Splitted documents count: {len(texts)}')
+    return texts

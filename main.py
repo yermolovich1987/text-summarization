@@ -37,11 +37,12 @@ from huggingface_hub import login
 
 from helpers.file_operations import store_text_into_file
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
-    REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE
+    REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE, REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, \
+    REFINE_REFINE_PROMPT_INITIAL_TEMPLATE
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 
-TOKEN_MAX_SIZE = 2024
+TOKEN_MAX_SIZE = 1024
 CHUNK_SIZE = 1024
 TARGET_LENGTH = 1000
 
@@ -186,7 +187,7 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
                                  token_max=TOKEN_MAX_SIZE
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE)
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 0)
     # TODO read about details of how token_max works
     topics_found = chain.run({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE})
     # topics_found = chain.run({"input_documents": documents})
@@ -204,40 +205,36 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         max_tokens=TOKEN_MAX_SIZE,
         backend="gptj",
         device="gpu",
-        n_threads=5)
+        n_threads=5,
+        # temperature
+        temp=1)
 
     # Set verbose modes
     set_debug(True)
     set_verbose(True)
 
-    prompt_template = """Act as a professional technical meeting minutes writer. 
-    Tone: formal
-    Format: Technical meeting summary
-    Length:  200 ~ 300
-    Tasks:
-    - highlight action items and owners
-    - highlight the agreements
-    - Use bullet points if needed
-    {text}
-    CONCISE SUMMARY IN ENGLISH:"""
-    PROMPT = PromptTemplate(template=prompt_template, input_variables=["text"])
+    prompt_template = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+{{ Act as a professional technical meeting minutes writer but do not add anything from yourself. Tone: official. Format: Technical meeting summary. Length: 300-400 words max. Tasks:highlight action items and owners; highlight the agreements; write short summary if needed; Use bullet points if needed. }}<|eot_id|>
+<|start_header_id|>user<|end_header_id|>{{ Summarize the next part: {text} }}<|eot_id|>"""
+    PROMPT = PromptTemplate(template=REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, input_variables=["text"])
     refine_template = (
-        "Your job is to produce a final summary\n"
-        "We have provided an existing summary up to a certain point: {existing_answer}\n"
-        "We have the opportunity to refine the existing summary"
-        "(only if needed) with some more context below.\n"
-        "------------\n"
-        "{text}\n"
-        "------------\n"
-        f"Given the new context, refine the original summary in English within {TARGET_LENGTH} words: following the format"
-        "Participants: <participants>"
-        "Discussed: <Discussed-items>"
-        "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"
-        "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
+            """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+            {{ Act as a professional technical meeting minutes summarizer but do not add anything from yourself. Tone: official. Your job is to produce a final summary from the text that yout have received and previous summary (you have an opportunity to improve it).}}<|eot_id|>
+            <|start_header_id|>user<|end_header_id|>{{ 
+            Summarize the next part: {text} 
+            Existing summary up to a certain point: {existing_answer}"""
+            + (
+                f"Given the new context, refine the original summary in English within {TARGET_LENGTH} words: following the format"
+                "Participants: <participants>"
+                "Discussed: <Discussed-items>"
+                "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"
+                "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
+                "}}<|eot_id|>"
+            )
     )
     refine_prompt = PromptTemplate(
         input_variables=["existing_answer", "text"],
-        template=refine_template,
+        template=REFINE_REFINE_PROMPT_INITIAL_TEMPLATE,
     )
 
     chain = load_summarize_chain(llm,
@@ -248,7 +245,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
                                  verbose=True
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE)
+    documents = load_and_split_documents_v2(path_to_file, 1500, 200)
     # TODO read about details of how token_max works
     llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
     # topics_found = chain.run({"input_documents": documents})
@@ -300,13 +297,6 @@ def load_transcript(video_id, output_file):
             file.write(i['text'])
 
 
-# def transcribe_audio(path_to_audio, path_to_output_file):
-#     model = whisper.load_model("large")
-#     result = model.transcribe(path_to_audio, verbose=True)
-#     print(result["text"])
-#     store_text_into_file(path_to_output_file, result["text"])
-
-
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
@@ -338,5 +328,5 @@ if __name__ == '__main__':
 
     # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
     # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
-    # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    # generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
