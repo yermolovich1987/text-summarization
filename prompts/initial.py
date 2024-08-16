@@ -82,7 +82,7 @@ to use to build a final summary. Avoid putting additional information from you o
 REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE = """Act as a professional technical meeting minutes writer. 
     Tone: formal
     Format: Technical meeting summary
-    Length:  200 ~ 300
+    Length: 500
     Tasks:
     - highlight action items and owners
     - highlight the agreements
@@ -113,8 +113,12 @@ Include updates on milestones, challenges discussed, and action items assigned t
 """
 
 REFINE_REFINE_PROMPT_NEW_15_08 = """
-Provide a detailed summary of the project status meeting held today, whose transcript in Czech language I provide below between triple quotes. 
-Include updates on milestones, challenges discussed, and action items assigned to team members.
-
-'''{text}'''
+Your job is to produce a final summary.
+We have provided an existing summary up to a certain point: {existing_answer}
+We have the opportunity to refine the existing summary (only if needed) with some more context below.
+------------
+{text}
+------------
+Given the new context, refine the original summary.
+If the context isn't useful, return the original summary.
 """
