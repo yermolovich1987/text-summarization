@@ -82,7 +82,7 @@ to use to build a final summary. Avoid putting additional information from you o
 REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE = """Act as a professional technical meeting minutes writer. 
     Tone: formal
     Format: Technical meeting summary
-    Length: 500
+    Length: 600 tokens
     Tasks:
     - highlight action items and owners
     - highlight the agreements
@@ -98,7 +98,7 @@ REFINE_REFINE_PROMPT_INITIAL_TEMPLATE = (
         "------------\n"
         "{text}\n"
         "------------\n"
-        f"Given the new context, refine the original summary in English within 2000 words: following the format"
+        f"Given the new context, refine the original summary in English within 1024 tokens: following the format"
         "Participants: <participants>"
         "Discussed: <Discussed-items>"
         "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"

@@ -44,7 +44,7 @@ from docload.audio_extractors import extract_audio_from_video_to_file, transcrib
 from translate.translate_meeting import translate_with_llm
 
 TOKEN_MAX_SIZE = 2048
-CHUNK_SIZE = 1024
+CHUNK_SIZE = 2000  # 1024
 TARGET_LENGTH = 1000
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
@@ -163,6 +163,7 @@ def generate_summary_via_staff_chain(path_to_file: str):
 #     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
 
 
+# Implementation notes from Dmytro I. Seems right now Map-Reduce is not working properly due to limitation
 def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_local_model: str):
     file_name = os.path.basename(path_to_file).split('/')[-1]
     print(f'Extracted file name {file_name}')
@@ -173,7 +174,7 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
         max_tokens=TOKEN_MAX_SIZE,
         backend="gptj",
         device="gpu",
-        n_threads=1,
+        n_threads=3,
         temp=0.1)
 
     # Set verbose modes
@@ -189,7 +190,7 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
                                  token_max=TOKEN_MAX_SIZE
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 100)
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 200)
     # TODO read about details of how token_max works
     topics_found = chain.run({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE})
     # topics_found = chain.run({"input_documents": documents})
@@ -209,46 +210,21 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         device="gpu",
         n_threads=5,
         # temperature
-        temp=0.1)
+        temp=0.4)
 
     # Set verbose modes
     set_debug(True)
     set_verbose(True)
 
-#     prompt_template = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-# {{ Act as a professional technical meeting minutes writer but do not add anything from yourself. Tone: official. Format: Technical meeting summary. Length: 300-400 words max. Tasks:highlight action items and owners; highlight the agreements; write short summary if needed; Use bullet points if needed. }}<|eot_id|>
-# <|start_header_id|>user<|end_header_id|>{{ Summarize the next part: {text} }}<|eot_id|>"""
-#     PROMPT = PromptTemplate(template=REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, input_variables=["text"])
-#     refine_template = (
-#             """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-#             {{ Act as a professional technical meeting minutes summarizer but do not add anything from yourself. Tone: official. Your job is to produce a final summary from the text that yout have received and previous summary (you have an opportunity to improve it).}}<|eot_id|>
-#             <|start_header_id|>user<|end_header_id|>{{
-#             Summarize the next part: {text}
-#             Existing summary up to a certain point: {existing_answer}"""
-#             + (
-#                 f"Given the new context, refine the original summary in English within {TARGET_LENGTH} words: following the format"
-#                 "Participants: <participants>"
-#                 "Discussed: <Discussed-items>"
-#                 "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"
-#                 "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
-#                 "}}<|eot_id|>"
-#             )
-#     )
-#     refine_prompt = PromptTemplate(
-#         input_variables=["existing_answer", "text"],
-#         template=REFINE_REFINE_PROMPT_INITIAL_TEMPLATE,
-#     )
-
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
-                                 return_intermediate_steps=False,
+                                 return_intermediate_steps=True,
                                  question_prompt=PromptTemplate.from_template(REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE),
                                  refine_prompt=PromptTemplate.from_template(REFINE_REFINE_PROMPT_INITIAL_TEMPLATE),
                                  verbose=True
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 100)
-    # TODO read about details of how token_max works
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 200)
     llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
     # topics_found = chain.run({"input_documents": documents})
     print(f'Response from LLM: {llm_response}')
@@ -331,8 +307,8 @@ if __name__ == '__main__':
 
     # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
     # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
-    generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    # generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, AYA_MODEL)
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
 
     # ### === Experiments with transcript translation with LLMs.
     # translate_with_llm()
