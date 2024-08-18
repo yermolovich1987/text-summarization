@@ -41,6 +41,7 @@ from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_T
     REFINE_REFINE_PROMPT_INITIAL_TEMPLATE, REFINE_QUESTION_PROMPT_NEW_15_08, REFINE_REFINE_PROMPT_NEW_15_08
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
+from translate.translate_meeting import translate_with_llm
 
 TOKEN_MAX_SIZE = 2048
 CHUNK_SIZE = 1024
@@ -207,7 +208,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         device="gpu",
         n_threads=5,
         # temperature
-        temp=1)
+        temp=0.1)
 
     # Set verbose modes
     set_debug(True)
@@ -240,8 +241,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=False,
-                                 question_prompt=PromptTemplate.from_template(REFINE_QUESTION_PROMPT_NEW_15_08),
-                                 refine_prompt=PromptTemplate.from_template(REFINE_REFINE_PROMPT_NEW_15_08),
+                                 question_prompt=PromptTemplate.from_template(REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE),
+                                 refine_prompt=PromptTemplate.from_template(REFINE_REFINE_PROMPT_INITIAL_TEMPLATE),
                                  verbose=True
                                  )
 
@@ -321,7 +322,8 @@ if __name__ == '__main__':
     # transcribe_audio(extracted_audio_file, transcript_output_file)
 
     ### === Experiments with custom meetings
-    test_meeting_name = "nux_2024-07-22T08_59_40.603Z_(Investika status)"
+    test_meeting_name = "delicode_2024-07-17T10_42_58.125Z (schůzka Deli)"
+    # test_meeting_name = "nux_2024-07-22T08_59_40.603Z_(Investika status)"
     test_meeting_recording = ROOT_FOLDER_FOR_MEETING_RECORDINGS + test_meeting_name + ".webm"
     extracted_meeting_file = f'downloaded_files/local/{test_meeting_name}.mp3'
     transcript_local_output_file = f'transcripts/local/{test_meeting_name}.txt'
@@ -329,4 +331,5 @@ if __name__ == '__main__':
     # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
     # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
     # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    # generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    translate_with_llm()
