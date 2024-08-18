@@ -4,6 +4,20 @@ from langchain_core.prompts import PromptTemplate
 
 from docload.docloaders import load_and_split_documents_v2
 
+PROMPT_TEMPLATE_V1 = """Translate the next text from Czech to English. Return just translated text in English, no need for additional system or other information from you: 
+''' {text} '''
+"""
+
+PROMPT_TEMPLATE_V2 = """Translate the next text from Czech to English. 
+Do the translation process in the next steps:
+* Translate text.
+* Check that response contains only translated text in English (there should be no Czech words, notes from the model or special EOS tags).
+* Check that translated text is close to the original text.
+* If anything fails, regenerate response and do the same procedure one more time.
+    
+Text to translate is below in the single quotes:
+\"{text}\""""
+
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_WIDE_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct-128k-Q4_0.gguf"
@@ -32,9 +46,7 @@ def translate_with_llm():
 
     documents = load_and_split_documents_v2(file_to_process, 2000, 200)
 
-    translation_prompt_template = """Translate the next text from Czech to English. Return just translation no need for additional system or other information from you: 
-                                 ''' {text} '''
-                                  """
+    translation_prompt_template = PROMPT_TEMPLATE_V1
     translate_prompt = PromptTemplate.from_template(translation_prompt_template)
 
     with open(output_translate_file, 'a') as f:
