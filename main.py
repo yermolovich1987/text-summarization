@@ -322,8 +322,8 @@ if __name__ == '__main__':
     # transcribe_audio(extracted_audio_file, transcript_output_file)
 
     ### === Experiments with custom meetings
-    test_meeting_name = "delicode_2024-07-17T10_42_58.125Z (schůzka Deli)"
-    # test_meeting_name = "nux_2024-07-22T08_59_40.603Z_(Investika status)"
+    # test_meeting_name = "delicode_2024-07-17T10_42_58.125Z (schůzka Deli)"
+    test_meeting_name = "nux_2024-07-22T08_59_40.603Z_(Investika status)"
     test_meeting_recording = ROOT_FOLDER_FOR_MEETING_RECORDINGS + test_meeting_name + ".webm"
     extracted_meeting_file = f'downloaded_files/local/{test_meeting_name}.mp3'
     transcript_local_output_file = f'transcripts/local/{test_meeting_name}.txt'
@@ -331,5 +331,7 @@ if __name__ == '__main__':
     # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
     # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
     # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    # generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    translate_with_llm()
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+
+    # ### === Experiments with transcript translation with LLMs.
+    # translate_with_llm()
