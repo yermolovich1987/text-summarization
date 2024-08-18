@@ -173,7 +173,8 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
         max_tokens=TOKEN_MAX_SIZE,
         backend="gptj",
         device="gpu",
-        n_threads=1)
+        n_threads=1,
+        temp=0.1)
 
     # Set verbose modes
     set_debug(True)
@@ -188,7 +189,7 @@ def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_
                                  token_max=TOKEN_MAX_SIZE
                                  )
 
-    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 0)
+    documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 100)
     # TODO read about details of how token_max works
     topics_found = chain.run({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE})
     # topics_found = chain.run({"input_documents": documents})
@@ -330,8 +331,8 @@ if __name__ == '__main__':
 
     # extract_audio_from_video_to_file(test_meeting_recording, extracted_meeting_file)
     # transcribe_audio(extracted_meeting_file, transcript_local_output_file)
-    # generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    generate_summary_via_map_reduce_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    # generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
 
     # ### === Experiments with transcript translation with LLMs.
     # translate_with_llm()
