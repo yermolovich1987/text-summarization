@@ -39,13 +39,15 @@ from helpers.file_operations import store_text_into_file
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE, REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, \
     REFINE_REFINE_PROMPT_INITIAL_TEMPLATE, REFINE_QUESTION_PROMPT_NEW_15_08, REFINE_REFINE_PROMPT_NEW_15_08
+from prompts.refine import REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, REFINE_REFINE_PROMPT_INITIAL_TEMPLATE
+
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from translate.translate_meeting import translate_with_llm
 
 TOKEN_MAX_SIZE = 2048
-CHUNK_SIZE = 2000  # 1024
-TARGET_LENGTH = 1000
+CHUNK_SIZE = 1024  # 2000  # 1024
+# TARGET_LENGTH = 1000
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
@@ -131,38 +133,6 @@ def generate_summary_via_staff_chain(path_to_file: str):
     print(f"The final result: " + response['result'])
 
 
-# def generate_summary_via_map_reduce_chain(path_to_file: str):
-#     file_name = os.path.basename(path_to_file).split('/')[-1]
-#     print(f'Extracted file name {file_name}')
-#
-#     llm = GPT4All(
-#         model=LLAMA_3_MODEL,
-#         verbose=True,
-#         max_tokens=10000,
-#         backend="gptj",
-#         device="gpu",
-#         n_threads=8)
-#
-#     # Set verbose modes
-#     set_debug(True)
-#     set_verbose(True)
-#
-#     chain = load_summarize_chain(llm,
-#                                  chain_type="map_reduce",
-#                                  map_prompt=PromptTemplate(template=OOTB_PROMPT, input_variables=["text"]),
-#                                  combine_prompt=PromptTemplate(template=OOTB_PROMPT_TRANSLATE,
-#                                                                input_variables=["text"]),
-#                                  verbose=True,
-#                                  token_max=5000
-#                                  )
-#
-#     documents = load_and_split_documents_v2(path_to_file, 1024)
-#     # TODO read about details of how token_max works
-#     topics_found = chain.run({"input_documents": documents, 'token_max': 2048})
-#     print(f'Response from LLM: {topics_found}')
-#     store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', topics_found)
-
-
 # Implementation notes from Dmytro I. Seems right now Map-Reduce is not working properly due to limitation
 def generate_summary_via_map_reduce_chain_with_model(path_to_file: str, path_to_local_model: str):
     file_name = os.path.basename(path_to_file).split('/')[-1]
@@ -210,7 +180,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         device="gpu",
         n_threads=5,
         # temperature
-        temp=0.4)
+        temp=0)
 
     # Set verbose modes
     set_debug(True)
