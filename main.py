@@ -39,14 +39,14 @@ from helpers.file_operations import store_text_into_file
 from prompts.initial import INITIAL_MAP_PROMPT_TEMPLATE, INITIAL_REDUCE_PROMPT_TEMPLATE, MAP_PROMPT_TEMPLATE_v1, \
     REDUCE_PROMPT_TEMPLATE_v1, OOTB_PROMPT, OOTB_PROMPT_TRANSLATE, REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, \
     REFINE_REFINE_PROMPT_INITIAL_TEMPLATE, REFINE_QUESTION_PROMPT_NEW_15_08, REFINE_REFINE_PROMPT_NEW_15_08
-from prompts.refine import REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE, REFINE_REFINE_PROMPT_INITIAL_TEMPLATE
+from prompts import refine
 
 from docload.docloaders import load_and_split_documents_v1, load_and_split_documents_v2
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from translate.translate_meeting import translate_with_llm
 
 TOKEN_MAX_SIZE = 2048
-CHUNK_SIZE = 1024  # 2000  # 1024
+CHUNK_SIZE = 2048  # 2000  # 1024
 # TARGET_LENGTH = 1000
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
@@ -189,8 +189,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=True,
-                                 question_prompt=PromptTemplate.from_template(REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE),
-                                 refine_prompt=PromptTemplate.from_template(REFINE_REFINE_PROMPT_INITIAL_TEMPLATE),
+                                 question_prompt=PromptTemplate.from_template(refine.R_Q_PROMPT_NEW_V1),
+                                 refine_prompt=PromptTemplate.from_template(refine.R_R_PROMPT_NEW_V2),
                                  verbose=True
                                  )
 
