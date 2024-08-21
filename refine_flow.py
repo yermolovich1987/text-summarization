@@ -51,8 +51,8 @@ def print_text_from_file(file_name):
 
 
 def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_local_model: str):
-    file_name = os.path.basename(path_to_file).split('/')[-1]
-    print(f'Extracted file name {file_name}')
+    file_name_extracted = Path(path_to_video_file).stem
+    print(f'Extracted file name {file_name_extracted}')
 
     llm = GPT4All(
         model=path_to_local_model,
@@ -80,7 +80,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
     # topics_found = chain.run({"input_documents": documents})
     print(f'Response from LLM: {llm_response}')
-    store_text_into_file(f'./llm_results/{file_name}_{time.time_ns()}', llm_response['output_text'])
+    store_text_into_file(f'./llm_results/{file_name_extracted}_{time.time_ns()}.txt', llm_response['output_text'])
 
 
 # Press the green button in the gutter to run the script.

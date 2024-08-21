@@ -89,7 +89,7 @@ def translate_with_llm(text_file_to_translate: str):
     set_debug(True)
     set_verbose(True)
 
-    documents = load_and_split_documents_v2(text_file_to_translate, 2000, 200)
+    documents = load_and_split_documents_v2(text_file_to_translate, 1024, 200)
 
     translation_prompt_template = PROMPT_TEMPLATE_V1
     translate_prompt = PromptTemplate.from_template(translation_prompt_template)
