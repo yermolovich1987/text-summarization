@@ -57,6 +57,11 @@ GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.
 ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
 
 
+######
+# This file contains the messy old code for initial experiments. Left just as a hints for main implementation
+######
+
+
 def print_text_from_file(file_name):
     file = open(file_name, "r")
     text = file.read()
