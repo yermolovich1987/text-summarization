@@ -87,7 +87,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
 if __name__ == '__main__':
     os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
 
-    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
+    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
+    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
     file_name = Path(path_to_video_file).stem
 
     print(f"===   Path to original video file: {path_to_video_file}")
@@ -111,7 +112,7 @@ if __name__ == '__main__':
         print("!!!   Transcript file for current audio file already exists, so skipping transcript process.")
     else:
         print("Start transcription process with Whisper model.")
-        transcribe_audio(transcript_local_output_file, extracted_meeting_audio_file)
+        transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
 
     ### === Experiments with custom meetings
 
