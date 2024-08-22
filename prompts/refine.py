@@ -23,6 +23,36 @@ REFINE_REFINE_PROMPT_INITIAL_TEMPLATE = (
         "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
     )
 
+REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE_NEW = """Act as a professional technical meeting minutes writer. 
+    Tone: formal
+    Format: Technical meeting summary
+    Length: 500 tokens maximum
+    Tasks:
+    - highlight action items and owners
+    - highlight the agreements
+    - Use bullet points if needed
+    TEXT TO SUMMARIZE: {text}
+    CONCISE SUMMARY IN ENGLISH:"""
+
+REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW = (
+        "Act as a professional technical meeting minutes writer. Your job is to produce a final summary.\n"
+        "Given the new text to summarize and existing summary up to the current point, build a final summary in English. "
+        "Highlight agreements and follow-up actions and owners. Use following format:\n"
+        "Participants: <participants>\n"
+        "Discussed: <Discussed-items>\n"
+        "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>\n"
+        "IMPORTANT - provide just a well formatted final answer. Do not ask question or do not add anything not mentioned in input.\n"
+        "IMPORTANT - max length is 1024 tokens\n"
+        "IMPORTANT - avoid duplicated information in response\n"
+        "------------\n"
+        "Existing summary: [{existing_answer}]\n"
+        "------------\n"
+        "New text to summarize: [{text}]\n"
+        "------------\n"
+        "FINAL SUMMARY:"
+    )
+
+
 R_Q_PROMPT_NEW_V1 = """You are an AI assistant tasked with creating a detailed and actionable summary from the provided 
 meeting transcription part, indicated with <<Transcript>>.
 First, analyze the entire <<<Transcript>>> to identify the major themes or topics discussed. Generate a list of themes.

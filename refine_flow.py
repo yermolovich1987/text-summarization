@@ -26,7 +26,7 @@ from docload.docloaders import load_and_split_documents_v2
 
 from pathlib import Path
 
-TOKEN_MAX_SIZE = 2048
+TOKEN_MAX_SIZE = -1
 CHUNK_SIZE = 2048  # 2000  # 1024
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
@@ -71,8 +71,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=True,
-                                 question_prompt=PromptTemplate.from_template(refine.R_Q_PROMPT_NEW_V1),
-                                 refine_prompt=PromptTemplate.from_template(refine.R_R_PROMPT_NEW_V2),
+                                 question_prompt=PromptTemplate.from_template(refine.REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE_NEW),
+                                 refine_prompt=PromptTemplate.from_template(refine.REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW),
                                  verbose=True
                                  )
 
@@ -88,10 +88,10 @@ if __name__ == '__main__':
     os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
 
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
+    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
-    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
+    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
     file_name = Path(path_to_video_file).stem
 
     print(f"===   Path to original video file: {path_to_video_file}")
