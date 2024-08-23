@@ -43,7 +43,7 @@ REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW = (
         "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>\n"
         "IMPORTANT - provide just a well formatted final answer. Do not ask question or do not add anything not mentioned in input.\n"
         "IMPORTANT - max length is 1024 tokens\n"
-        "IMPORTANT - avoid duplicated information in response\n"
+        "IMPORTANT - avoid duplicated information in response; avoid putting additional symbols like brackets\n"
         "------------\n"
         "Existing summary: [{existing_answer}]\n"
         "------------\n"

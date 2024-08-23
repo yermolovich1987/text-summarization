@@ -26,8 +26,8 @@ from docload.docloaders import load_and_split_documents_v2
 
 from pathlib import Path
 
-TOKEN_MAX_SIZE = -1
-CHUNK_SIZE = 2048  # 2000  # 1024
+TOKEN_MAX_SIZE = 2048
+CHUNK_SIZE = 1024  # 2000  # 1024
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
@@ -58,9 +58,10 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         model=path_to_local_model,
         verbose=True,
         max_tokens=TOKEN_MAX_SIZE,
-        backend="gptj",
+        # backend="gptj",
         device="gpu",
-        n_threads=5,
+        n_threads=1,
+        n_predict=1024, # default is 254
         # temperature
         temp=0)
 
