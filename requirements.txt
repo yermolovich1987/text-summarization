@@ -45,11 +45,11 @@ joblib==1.4.2
 jsonpatch==1.33
 jsonpointer==3.0.0
 kubernetes==30.1.0
-langchain==0.2.6
-langchain-community==0.2.6
-langchain-core==0.2.10
+langchain==0.2.10
+langchain-community==0.2.10
+langchain-core==0.2.28
 langchain-text-splitters==0.2.2
-langsmith==0.1.82
+langsmith==0.1.85
 markdown-it-py==3.0.0
 MarkupSafe==2.1.5
 marshmallow==3.21.3
@@ -132,3 +132,4 @@ zipp==3.19.2
 
 youtube_transcript_api
 openai-whisper
+langgraph~=0.2.14
