@@ -143,9 +143,10 @@ FINAL SUMMARY:<|eot_id|>
 """
 
 REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v3 = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-Act as a professional technical meeting minutes writer. Your job is to produce a final summary. Avoid duplicating 
-information since you can get the same information multiple times. Combine the existed summary with new information by 
-extending existed summary. Produce a final summary in the following format:
+Act as a professional technical meeting minutes writer producing summary from multiple meeting transcript parts. 
+Your job is to produce a new concise summary from the existing summary of the previous part and new meeting recording part. 
+Avoid duplicating information since you can get the same information multiple times. Combine the existed summary with new information by 
+extending previous summary. A new final summary should be in the format:
 Participants: <participants>
 Discussed: <Discussed-items>
 Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>
