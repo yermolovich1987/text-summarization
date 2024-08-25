@@ -61,7 +61,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         # backend="gptj",
         device="gpu",
         n_threads=1,
-        n_predict=1024, # default is 254
+        n_predict=1024,  # default is 254
         # temperature
         temp=0)
 
@@ -72,8 +72,12 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=True,
-                                 question_prompt=PromptTemplate.from_template(refine.REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE_NEW),
-                                 refine_prompt=PromptTemplate.from_template(refine.REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW),
+                                 # question_prompt=PromptTemplate.from_template(refine.REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE_NEW),
+                                 question_prompt=PromptTemplate.from_template(
+                                     refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1),
+                                 # refine_prompt=PromptTemplate.from_template(refine.REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW),
+                                 refine_prompt=PromptTemplate.from_template(
+                                     refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v1),
                                  verbose=True
                                  )
 
