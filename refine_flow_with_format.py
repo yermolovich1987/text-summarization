@@ -1,5 +1,5 @@
 # This is a sample Python script.
-
+from langchain.chains.structured_output import create_structured_output_runnable
 # Press ⌃R to execute it or replace it with your code.
 # Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
 
@@ -9,6 +9,7 @@ from langchain.globals import set_verbose, set_debug
 from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
+from langchain.chains import create_structured_output_runnable
 import os
 
 # using time module
@@ -58,6 +59,7 @@ class Summary(BaseModel):
     #         raise ValueError("Badly formed question!")
     #     return field
 
+
 def print_text_from_file(file_name):
     file = open(file_name, "r")
     text = file.read()
@@ -79,7 +81,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         # backend="gptj",
         device="gpu",
         n_threads=1,
-        n_predict=700, # default is 254
+        n_predict=700,  # default is 254
         # temperature
         temp=0)
 
@@ -90,15 +92,39 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     output_parser = PydanticOutputParser(pydantic_object=Summary)
     format_instructions = output_parser.get_format_instructions()
 
+    # create_structured_output_runnable()
+    initial_system_message = '''You are a world-class assistant for summarizing technical meetings in a structured JSON format.
+-----
+Text to summarize: {text}    
+----- 
+Format instructions: {format_instructions}
+'''
+    refine_message_template = '''You are a world-class assistant for refining summaries in a structured JSON format. Combine 
+the existed summary up to this point with new transcript part into a single JSON document. Take new information just if
+it make sense and does not duplicate existed.
+-----
+Existing summary: {existing_answer}
+-----------------
+New meeting transcript part: {text}
+-----------------
+Format instructions: {format_instructions}
+
+'''
+
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=True,
-                                 question_prompt=PromptTemplate.from_template(refine.R_Q_PROMPT_NEW_V1),
+                                 question_prompt=PromptTemplate.from_template(initial_system_message,
+                                                                              partial_variables={
+                                                                                  "format_instructions": format_instructions}),
                                  refine_prompt=
-                                    PromptTemplate.from_template(refine.R_R_PROMPT_NEW_V2,
-                                                                 partial_variables={"format_instructions": format_instructions}),
+                                 PromptTemplate.from_template(refine_message_template,
+                                                              partial_variables={
+                                                                  "format_instructions": format_instructions}),
                                  verbose=True
                                  )
+
+    # chain.with_st
 
     documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 200)
     llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)

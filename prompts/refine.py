@@ -81,7 +81,4 @@ Length: 1000 tokens maximum
 <<<Previous Summary>>>: {existing_answer}
 -----------------
 <<<Transcript>>: {text}
------------------
-<<<Format Instructions>>>: {format_instructions}
-
 """
