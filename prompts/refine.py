@@ -119,15 +119,17 @@ FINAL SUMMARY:<|eot_id|>
 
 REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v2 = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
 Act as a professional technical meeting minutes writer. Your job is to produce a final summary given parts of the
-meeting transcript one by one. Avoid duplicating information since you can get the same information multiple times. 
-Just produce a single summary in the following format:
+meeting transcript one by one. Try to keep all of the important context.
+
+Produce a single summary in the following format:
 Participants: <participants>
 Discussed: <Discussed-items>
 Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>
 
 IMPORTANT - provide just a well formatted final answer; do not ask question or do not add anything not mentioned text.
 IMPORTANT - max length is 1024 tokens
-IMPORTANT - avoid duplicated information in response; avoid putting additional symbols like brackets.
+IMPORTANT - avoid duplicated information in response; avoid putting additional symbols like brackets;
+IMPORTANT - recheck and collapse the duplicated points to provide a concise text.
 
 <|eot_id|><|start_header_id|>user<|end_header_id|>
 Given the existing summary up to the current point and the new transcript part, build a final summary in English.
@@ -139,3 +141,26 @@ New text to summarize: {text}
 FINAL SUMMARY:<|eot_id|>
 <|start_header_id|>assistant<|end_header_id|>
 """
+
+REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v3 = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+Act as a professional technical meeting minutes writer. Your job is to produce a final summary. Avoid duplicating 
+information since you can get the same information multiple times. Combine the existed summary with new information by 
+extending existed summary. Produce a final summary in the following format:
+Participants: <participants>
+Discussed: <Discussed-items>
+Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>
+<|eot_id|><|start_header_id|>user<|end_header_id|>
+Given the new text to summarize and existing summary up to the current point, build a final summary in English.
+Highlight agreements and follow-up actions and owners.
+
+IMPORTANT - provide just a well formatted final answer. Do not ask question or do not add anything not mentioned in input.
+IMPORTANT - max length is 1024 tokens
+IMPORTANT - avoid duplicated information in response; avoid putting additional symbols like brackets
+
+------------
+Existing summary: {existing_answer}
+------------
+New text to summarize: {text}
+------------
+FINAL SUMMARY:<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""

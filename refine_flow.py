@@ -61,7 +61,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
         # backend="gptj",
         device="gpu",
         n_threads=1,
-        n_predict=1024,  # default is 254
+        n_predict=768,  # default is 256
         # temperature
         temp=0)
 
@@ -77,7 +77,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
                                      refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1),
                                  # refine_prompt=PromptTemplate.from_template(refine.REFINE_REFINE_PROMPT_INITIAL_TEMPLATE_NEW),
                                  refine_prompt=PromptTemplate.from_template(
-                                     refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v1),
+                                     refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v3),
                                  verbose=True
                                  )
 
@@ -92,8 +92,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
 if __name__ == '__main__':
     os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
 
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
-    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
+    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
+    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
