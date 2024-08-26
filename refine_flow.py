@@ -3,7 +3,7 @@
 # Press ⌃R to execute it or replace it with your code.
 # Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
 
-from langchain_community.llms import GPT4All
+from langchain_community.llms import GPT4All, Ollama
 from langchain.globals import set_verbose, set_debug
 
 from langchain_core.prompts import PromptTemplate
@@ -27,7 +27,7 @@ from docload.docloaders import load_and_split_documents_v2
 from pathlib import Path
 
 TOKEN_MAX_SIZE = 2048
-CHUNK_SIZE = 1024  # 2000  # 1024
+CHUNK_SIZE = 2048  # 2000  # 1024
 
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
@@ -54,16 +54,22 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     file_name_extracted = Path(path_to_video_file).stem
     print(f'Extracted file name {file_name_extracted}')
 
-    llm = GPT4All(
-        model=path_to_local_model,
-        verbose=True,
-        max_tokens=TOKEN_MAX_SIZE,
-        # backend="gptj",
-        device="gpu",
-        n_threads=1,
-        n_predict=512,  # default is 256
-        # temperature
-        temp=0)
+    # llm = GPT4All(
+    #     model=path_to_local_model,
+    #     verbose=True,
+    #     max_tokens=TOKEN_MAX_SIZE,
+    #     # backend="gptj",
+    #     device="gpu",
+    #     n_threads=1,
+    #     n_predict=512,  # default is 256
+    #     # temperature
+    #     temp=0)
+
+    llm = Ollama(model="llama3.1",
+                 num_gpu=1,
+                 num_predict=1024,
+                 temperature=0,
+                 num_ctx=TOKEN_MAX_SIZE)
 
     # Set verbose modes
     set_debug(True)
@@ -92,8 +98,8 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
 if __name__ == '__main__':
     os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
 
-    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
+    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
+    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
     # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
