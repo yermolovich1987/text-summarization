@@ -165,3 +165,28 @@ New text to summarize: {text}
 ------------
 FINAL SUMMARY:<|eot_id|>
 <|start_header_id|>assistant<|end_header_id|>"""
+
+REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4 = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+Act as a professional technical meeting minutes writer. Your job is to produce a new concise summary from the existing 
+summary of the previous meeting parts and new meeting recording part. 
+Avoid duplicating information since you can get the same information multiple times. Combine the existed summary with 
+new information by extending previous summary.
+
+The result summary in the following format:
+ - Participants: <participants>
+ - Discussed: <Discussed-items>
+ - Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>
+<|eot_id|><|start_header_id|>user<|end_header_id|>
+Given the new text to summarize and existing summary up to the current point, build a final summary in English.
+
+IMPORTANT - provide just a well formatted final answer. Do not ask question or do not add anything not mention in meeting.
+IMPORTANT - max length is 1024 tokens
+IMPORTANT - avoid duplicated information in response
+
+------------
+EXISTING SUMMARY: {existing_answer}
+------------
+NEW PART TO INCLUDE INTO SUMMARY: {text}
+------------
+FINAL SUMMARY:<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""
