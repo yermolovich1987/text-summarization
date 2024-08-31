@@ -46,8 +46,8 @@ GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
 
-TRANSCRIPT_FOLDER = "./transcripts/local/"
-AUDIO_FOLDER = "./downloaded_files/local/"
+TRANSCRIPT_FOLDER = "./transcripts/"
+AUDIO_FOLDER = "./downloaded_files/"
 
 LANGUAGE_CZ = 'cz'
 LANGUAGE_EN = 'en'
