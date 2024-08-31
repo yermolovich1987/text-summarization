@@ -38,7 +38,7 @@ LLAMA_3_1_WIDE_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/no
 AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/aya-23-8B-f16.gguf"
 GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/gpt4all-falcon-newbpe-q4_0.gguf"
 
-ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
+# ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
 # "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/nux_2024-07-11T13_26_13.072Z.webm"
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
@@ -46,8 +46,8 @@ ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meet
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
 # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
 
-TRANSCRIPT_FOLDER = "transcripts/local/"
-AUDIO_FOLDER = "downloaded_files/local/"
+TRANSCRIPT_FOLDER = "./transcripts/local/"
+AUDIO_FOLDER = "./downloaded_files/local/"
 
 LANGUAGE_CZ = 'cz'
 LANGUAGE_EN = 'en'
