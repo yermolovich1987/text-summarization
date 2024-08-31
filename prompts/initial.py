@@ -62,15 +62,63 @@ REDUCE_PROMPT_TEMPLATE_v1 = """Jste užitečný pomocník, který pomáhá shrno
 - Témata vytahujte pouze z přepisu.
 """
 
-OOTB_PROMPT = """Write a concise summary of the following:
+OOTB_PROMPT = """Act as a professional technical meeting minutes writer. Write a concise summary of the following text enclosed in <<<>>>.
+Use just the provided details, do not add anything from yourself.
+    Tasks:
+    - highlight action items and owners
+    - highlight the agreements
+    - Use bullet points if needed
+    Length: 300 words
+<<<{text}>>>
+"""
 
-"{text}"
+OOTB_PROMPT_TRANSLATE = """Act as a professional technical manager. You will be given a pieces of summaries that you will need
+to use to build a final summary. Avoid putting additional information from you own and avoid duplicates. Be concise.
 
-CONCISE SUMMARY:"""
+<<<{text}>>>
 
-OOTB_PROMPT_TRANSLATE = """Write a concise summary of the following in Czech language. Do not provide english version 
-and do not provide additional information, just the one mentioned in text below:
+"""
 
-"{text}"
+REFINE_QUESTION_PROMPT_INITIAL_TEMPLATE = """Act as a professional technical meeting minutes writer. 
+    Tone: formal
+    Format: Technical meeting summary
+    Length: 600 tokens
+    Tasks:
+    - highlight action items and owners
+    - highlight the agreements
+    - Use bullet points if needed
+    {text}
+    CONCISE SUMMARY IN ENGLISH:"""
 
+REFINE_REFINE_PROMPT_INITIAL_TEMPLATE = (
+        "Your job is to produce a final summary\n"
+        "We have provided an existing summary up to a certain point: {existing_answer}\n"
+        "We have the opportunity to refine the existing summary"
+        "(only if needed) with some more context below.\n"
+        "------------\n"
+        "{text}\n"
+        "------------\n"
+        f"Given the new context, refine the original summary in English within 1024 tokens: following the format"
+        "Participants: <participants>"
+        "Discussed: <Discussed-items>"
+        "Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>"
+        "If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners."
+    )
+
+REFINE_QUESTION_PROMPT_NEW_15_08 = """
+Provide a detailed summary of the project status meeting held today, whose transcript in Czech language I provide below between triple quotes. 
+Include updates on milestones, challenges discussed, and action items assigned to team members.
+
+'''{text}'''
+"""
+
+REFINE_REFINE_PROMPT_NEW_15_08 = """
+Your job is to produce a final summary.
+We have provided an existing summary up to a certain point: {existing_answer}
+We have the opportunity to refine the existing summary (only if needed) with some more context below.
+------------
+{text}
+------------
+Given the new context, refine the original summary.
+If the context isn't useful, return the original summary.
 """

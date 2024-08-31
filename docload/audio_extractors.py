@@ -1,0 +1,30 @@
+import moviepy.editor as mp
+
+import whisper
+
+# using time module
+from datetime import datetime
+
+from helpers.file_operations import store_text_into_file
+
+
+def extract_audio_from_video_to_file(input_video_file: str, output_audio_file: str):
+    # Load the video
+    video = mp.VideoFileClip(input_video_file)
+    # Extract the audio from the video
+    audio_file = video.audio
+    audio_file.write_audiofile(filename=output_audio_file, verbose=True)
+
+
+def transcribe_audio(path_to_audio, path_to_output_file):
+    start_time = datetime.now()
+    print(f'### Start time of video transcription: {start_time}')
+    model = whisper.load_model("large")
+    result = model.transcribe(path_to_audio, verbose=True)
+    print(result["text"])
+    end_time = datetime.now()
+    print(f'### End time of video transcription: {end_time}')
+    # find difference loop start and end time and display
+    td = (end_time - start_time).total_seconds()
+    print(f"The time of execution of above program is : {td:.03f} s")
+    store_text_into_file(path_to_output_file, result["text"])
