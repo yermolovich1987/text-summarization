@@ -1,3 +1,4 @@
+import os
 import moviepy.editor as mp
 
 import whisper
@@ -9,6 +10,8 @@ from helpers.file_operations import store_text_into_file
 
 
 def extract_audio_from_video_to_file(input_video_file: str, output_audio_file: str):
+    # Create directory if not exists.
+    os.makedirs(os.path.dirname(output_audio_file), exist_ok=True)
     # Load the video
     video = mp.VideoFileClip(input_video_file)
     # Extract the audio from the video
