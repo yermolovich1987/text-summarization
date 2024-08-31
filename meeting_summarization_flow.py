@@ -7,7 +7,6 @@ from langchain.globals import set_verbose, set_debug
 from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
-import os
 
 # using time module
 import time
@@ -20,6 +19,16 @@ from docload.docloaders import load_and_split_documents_v2
 
 from pathlib import Path
 
+import logging
+import sys, getopt
+
+from datetime import datetime
+
+EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
+
+###
+# Constant definitions below
+###
 TOKEN_MAX_SIZE = 2048
 CHUNK_SIZE = 2048  # 1024
 
@@ -30,24 +39,28 @@ AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4
 GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/gpt4all-falcon-newbpe-q4_0.gguf"
 
 ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
+# "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/nux_2024-07-11T13_26_13.072Z.webm"
+# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
+# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
+# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
+# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
+# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
+
 TRANSCRIPT_FOLDER = "transcripts/local/"
 AUDIO_FOLDER = "downloaded_files/local/"
 
+LANGUAGE_CZ = 'cz'
+LANGUAGE_EN = 'en'
 
-def print_text_from_file(file_name):
-    file = open(file_name, "r")
-    text = file.read()
-    file.close()
-
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Loaded text from file, {text}')
-    return text
+logger = logging.getLogger(__name__)
 
 
 def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_local_model: str):
-    file_name_extracted = Path(path_to_video_file).stem
-    print(f'Extracted file name {file_name_extracted}')
+    summarization_start_time = datetime.now()
+    file_name_extracted = Path(path_to_file).stem
+    logger.info(f"=== Starting summarization of the file {file_name_extracted} at {summarization_start_time}")
 
+    # TODO implement passing of the model name from outside.
     llm = OllamaLLM(model="llama3.1",
                     num_gpu=1,
                     num_predict=1024,
@@ -73,41 +86,75 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     print(f'Response from LLM: {llm_response}')
     store_text_into_file(f'./llm_results/{file_name_extracted}_{time.time_ns()}.txt', llm_response['output_text'])
 
+    summarization_end_time = datetime.now()
+    logger.info(f'=== Finished summarization process at : {summarization_end_time}')
+    # find difference loop start and end time and display
+    summarization_time_seconds = (summarization_end_time - summarization_start_time).total_seconds()
+    logger.info(f"=== The time of execution of summarization process : {summarization_time_seconds:.03f} s")
+
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    # os.environ['PYTORCH_ENABLE_MPS_FALLBACK'] = '1'
+    # TODO Check whether file exists.
+    logging.basicConfig(level=logging.INFO)
 
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
-    path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
-    # path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
-    file_name = Path(path_to_video_file).stem
+    input_file = ''
+    language = ''
+    argv = sys.argv[1:]
+    try:
+        opts, args = getopt.getopt(argv, "hi:l:", ["ifile=", "lang="])
+    except getopt.GetoptError:
+        print(EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    for opt, arg in opts:
+        if opt == '-h':
+            print(EXPECTED_RUN_FORMAT)
+            sys.exit()
+        elif opt in ("-i", "--ifile"):
+            input_file = arg
+        elif opt in ("-l", "--lang"):
+            language = arg
 
-    print(f"===   Path to original video file: {path_to_video_file}")
-    print(f"===   File name to process: {file_name}")
+    if not input_file:
+        logger.error("Input filename is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    else:
+        logger.info('Input file is %s', input_file)
+
+    if not language:
+        logger.warning("Language is not specified, fallback to Czech")
+        language = LANGUAGE_CZ
+    logger.info('Language of summary is %s', language)
+
+    program_start_time = datetime.now()
+    logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
+
+    file_name = Path(input_file).stem
+    logger.info(f"===   Path to video file that will be processed: {input_file}")
+    logger.info(f"===   Extracted file name to process: {file_name}")
 
     extracted_meeting_audio_file = f'{AUDIO_FOLDER}{file_name}.mp3'
-
-    print(f"===   Path to audio file: {extracted_meeting_audio_file}")
+    logger.info(f"===   Path to extracted file: {extracted_meeting_audio_file}")
 
     transcript_local_output_file = f"{TRANSCRIPT_FOLDER}{file_name}.txt"
-
-    print(f"===   Path to transcript file: {transcript_local_output_file}")
+    logger.info(f"===   Path to file with full transcript of meeting: {transcript_local_output_file}")
 
     if Path(extracted_meeting_audio_file).exists():
-        print("!!!   Extracted audio is already existed, so skipping audio extraction process.")
+        logger.warning("Extracted audio is already existed, so skipping audio extraction process.")
     else:
-        print("Start audio extraction process.")
-        extract_audio_from_video_to_file(path_to_video_file, extracted_meeting_audio_file)
+        logger.info("Start audio extraction process.")
+        extract_audio_from_video_to_file(input_file, extracted_meeting_audio_file)
 
     if Path(transcript_local_output_file).exists():
-        print("!!!   Transcript file for current audio file already exists, so skipping transcript process.")
+        logger.warning("Transcript file for current audio file already exists, so skipping transcript process.")
     else:
-        print("Start transcription process with Whisper model.")
+        logger.info("Start transcription process with Whisper model.")
         transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
 
-    ### === Experiments with custom meetings
-
+    # Start of the process of meeting summarization
     generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+
+    program_end_time = datetime.now()
+    logger.info(f'=== Finished whole summarization pipeline at : {program_end_time}')
+    total_program_time_seconds = (program_end_time - program_start_time).total_seconds()
+    logger.info(f"=== The time of execution of full summarization pipeline is : {total_program_time_seconds:.03f} s")

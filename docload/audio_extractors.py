@@ -26,5 +26,5 @@ def transcribe_audio(path_to_audio, path_to_output_file):
     print(f'### End time of video transcription: {end_time}')
     # find difference loop start and end time and display
     td = (end_time - start_time).total_seconds()
-    print(f"The time of execution of above program is : {td:.03f} s")
+    print(f"The total time of video transcription process is : {td:.03f} s")
     store_text_into_file(path_to_output_file, result["text"])
