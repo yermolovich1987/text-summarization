@@ -11,7 +11,7 @@ pip freeze > requirements.txt
 ## Running program
 To run the final version of the program execute the next command in the root folder:
 ```shell
-python meeting_summarization_flow.py
+python meeting_summarization_flow.py -i {path_to_file_with_meeting_recording}
 ```
 
 ## Additional notes
