@@ -82,7 +82,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
                                  )
 
     documents = load_and_split_documents_v2(path_to_file, CHUNK_SIZE, 200)
-    llm_response = chain({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
+    llm_response = chain.invoke({"input_documents": documents, 'token_max': TOKEN_MAX_SIZE}, return_only_outputs=True)
     print(f'Response from LLM: {llm_response}')
     store_text_into_file(f'./llm_results/{file_name_extracted}_{time.time_ns()}.txt', llm_response['output_text'])
 
