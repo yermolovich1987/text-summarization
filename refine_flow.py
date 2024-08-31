@@ -4,6 +4,7 @@
 # Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
 
 from langchain_community.llms import GPT4All, Ollama
+from langchain_ollama import OllamaLLM, ChatOllama
 from langchain.globals import set_verbose, set_debug
 
 from langchain_core.prompts import PromptTemplate
@@ -65,14 +66,20 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
     #     # temperature
     #     temp=0)
 
-    llm = Ollama(model="llama3.1",
-                 num_gpu=1,
-                 num_predict=1024,
-                 temperature=0,
-                 num_ctx=TOKEN_MAX_SIZE)
+    # llm = Ollama(model="llama3.1",
+    #              num_gpu=1,
+    #              num_predict=1024,
+    #              temperature=0,
+    #              num_ctx=TOKEN_MAX_SIZE)
+
+    llm = OllamaLLM(model="llama3.1",
+                    num_gpu=1,
+                    num_predict=1024,
+                    temperature=0,
+                    num_ctx=TOKEN_MAX_SIZE)
 
     # Set verbose modes
-    set_debug(True)
+    # set_debug(True)
     set_verbose(True)
 
     chain = load_summarize_chain(llm,
