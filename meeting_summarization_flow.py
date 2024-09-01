@@ -95,7 +95,6 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
 
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    # TODO Check whether file exists.
     logging.basicConfig(level=logging.INFO)
 
     input_file = ''
