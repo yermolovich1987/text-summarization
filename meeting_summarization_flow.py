@@ -32,6 +32,7 @@ EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, 
 TOKEN_MAX_SIZE = 2048
 CHUNK_SIZE = 2048  # 1024
 
+MODEL_NAME = "llama3.1"
 LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
 LLAMA_3_1_WIDE_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct-128k-Q4_0.gguf"
@@ -55,15 +56,16 @@ LANGUAGE_EN = 'en'
 logger = logging.getLogger(__name__)
 
 
-def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_local_model: str):
+def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: str):
     summarization_start_time = datetime.now()
     file_name_extracted = Path(path_to_file).stem
     logger.info(f"=== Starting summarization of the file {file_name_extracted} at {summarization_start_time}")
 
-    # TODO implement passing of the model name from outside.
-    llm = OllamaLLM(model="llama3.1",
+    # Definition of LLM provider/tool to use, just redefine it here to swap to other implementation.
+    llm = OllamaLLM(model=model_name,
                     num_gpu=1,
                     num_predict=1024,
+                    # Temperature is intentionally set to 0 to reduce hallucination and get repetitive results
                     temperature=0,
                     num_ctx=TOKEN_MAX_SIZE)
 
@@ -88,7 +90,6 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, path_to_loca
 
     summarization_end_time = datetime.now()
     logger.info(f'=== Finished summarization process at : {summarization_end_time}')
-    # find difference loop start and end time and display
     summarization_time_seconds = (summarization_end_time - summarization_start_time).total_seconds()
     logger.info(f"=== The time of execution of summarization process : {summarization_time_seconds:.03f} s")
 
@@ -151,7 +152,7 @@ if __name__ == '__main__':
         transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
 
     # Start of the process of meeting summarization
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, LLAMA_3_1_WIDE_MODEL)
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, MODEL_NAME)
 
     program_end_time = datetime.now()
     logger.info(f'=== Finished whole summarization pipeline at : {program_end_time}')
