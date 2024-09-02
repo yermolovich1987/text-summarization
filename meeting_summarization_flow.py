@@ -33,19 +33,6 @@ TOKEN_MAX_SIZE = 2048
 CHUNK_SIZE = 2048  # 1024
 
 MODEL_NAME = "llama3.1"
-LLAMA_3_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3-8B-Instruct.Q4_0.gguf"
-LLAMA_3_1_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct.Q4_0.gguf"
-LLAMA_3_1_WIDE_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/Meta-Llama-3.1-8B-Instruct-128k-Q4_0.gguf"
-AYA_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/aya-23-8B-f16.gguf"
-GPT_FALCON_MODEL = "/Users/dmytro_iermolovych/Library/Application Support/nomic.ai/GPT4All/gpt4all-falcon-newbpe-q4_0.gguf"
-
-# ROOT_FOLDER_FOR_MEETING_RECORDINGS = "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/"
-# "/Users/dmytro_iermolovych/programming/meeting_summarization/summarization/nux_2024-07-11T13_26_13.072Z.webm"
-# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-22T08_59_40.603Z_(Investika status).webm"
-# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-11T13_26_13.072Z.webm"
-# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_03_27.258Z (pondělní status).webm"
-# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-15T09_29_07.435Z (pondělní status).webm"
-# path_to_video_file = ROOT_FOLDER_FOR_MEETING_RECORDINGS + "nux_2024-07-24T09_20_52.215Z (Filament).webm"
 
 TRANSCRIPT_FOLDER = "./transcripts/"
 AUDIO_FOLDER = "./downloaded_files/"
@@ -63,7 +50,6 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: 
 
     # Definition of LLM provider/tool to use, just redefine it here to swap to other implementation.
     llm = OllamaLLM(model=model_name,
-                    num_gpu=1,
                     num_predict=1024,
                     # Temperature is intentionally set to 0 to reduce hallucination and get repetitive results
                     temperature=0,
@@ -77,7 +63,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: 
                                  chain_type="refine",
                                  return_intermediate_steps=True,
                                  question_prompt=PromptTemplate.from_template(
-                                     refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1),
+                                     refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1_CZECH),
                                  refine_prompt=PromptTemplate.from_template(
                                      refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4_CZECH),
                                  verbose=True
