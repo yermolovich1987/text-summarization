@@ -37,13 +37,13 @@ AUDIO_FOLDER = "./downloaded_files/"
 logger = logging.getLogger(__name__)
 
 
-def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: str):
+def generate_summary_via_refine_chain_with_model(path_to_file: str, config: Config):
     summarization_start_time = datetime.now()
     file_name_extracted = Path(path_to_file).stem
     logger.info(f"=== Starting summarization of the file {file_name_extracted} at {summarization_start_time}")
 
     # Definition of LLM provider/tool to use, just redefine it here to swap to other implementation.
-    llm = OllamaLLM(model=model_name,
+    llm = OllamaLLM(model=config.llm_model_name,
                     num_predict=1024,
                     # Temperature is intentionally set to 0 to reduce hallucination and get repetitive results
                     temperature=0,
@@ -53,13 +53,18 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: 
     # set_debug(True)
     set_verbose(True)
 
+    if config.is_english_summary():
+        question_prompt = refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1
+        refine_prompt = refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4
+    else:
+        question_prompt = refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1_CZECH
+        refine_prompt = refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4_CZECH
+
     chain = load_summarize_chain(llm,
                                  chain_type="refine",
                                  return_intermediate_steps=True,
-                                 question_prompt=PromptTemplate.from_template(
-                                     refine.REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1_CZECH),
-                                 refine_prompt=PromptTemplate.from_template(
-                                     refine.REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4_CZECH),
+                                 question_prompt=PromptTemplate.from_template(question_prompt),
+                                 refine_prompt=PromptTemplate.from_template(refine_prompt),
                                  verbose=True
                                  )
 
@@ -84,8 +89,8 @@ if __name__ == '__main__':
     program_start_time = datetime.now()
     logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
 
-    file_name = Path(config.inputFile).stem
-    logger.info(f"===   Path to video file that will be processed: {config.inputFile}")
+    file_name = Path(config.input_file).stem
+    logger.info(f"===   Path to video file that will be processed: {config.input_file}")
     logger.info(f"===   Extracted file name to process: {file_name}")
 
     extracted_meeting_audio_file = f'{AUDIO_FOLDER}{file_name}.mp3'
@@ -98,7 +103,7 @@ if __name__ == '__main__':
         logger.warning("Extracted audio is already existed, so skipping audio extraction process.")
     else:
         logger.info("Start audio extraction process.")
-        extract_audio_from_video_to_file(config.inputFile, extracted_meeting_audio_file)
+        extract_audio_from_video_to_file(config.input_file, extracted_meeting_audio_file)
 
     if Path(transcript_local_output_file).exists():
         logger.warning("Transcript file for current audio file already exists, so skipping transcript process.")
@@ -107,7 +112,7 @@ if __name__ == '__main__':
         transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
 
     # Start of the process of meeting summarization
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, config.llmModelName)
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, config)
 
     program_end_time = datetime.now()
     logger.info(f'=== Finished whole summarization pipeline at : {program_end_time}')

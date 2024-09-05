@@ -15,9 +15,12 @@ logging.basicConfig(level=logging.INFO)
 
 class Config:
     def __init__(self, input_file, summary_language, llm_model_name):
-        self.inputFile = input_file
-        self.summaryLanguage = summary_language
-        self.llmModelName = llm_model_name
+        self.input_file = input_file
+        self.summary_language = summary_language
+        self.llm_model_name = llm_model_name
+
+    def is_english_summary(self):
+        return self.summary_language == LANGUAGE_EN
 
 
 def parse_input_arguments(arguments: list[str]) -> Config:
