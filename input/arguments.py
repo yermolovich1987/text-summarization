@@ -1,0 +1,62 @@
+import sys, getopt
+import logging
+
+LANGUAGE_CZ = 'cz'
+LANGUAGE_EN = 'en'
+
+DEFAULT_MODEL_NAME = "llama3.1"
+
+SUPPORTED_LANGUAGES = [LANGUAGE_CZ, LANGUAGE_EN]
+EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+
+class Config:
+    def __init__(self, input_file, summary_language, llm_model_name):
+        self.inputFile = input_file
+        self.summaryLanguage = summary_language
+        self.llmModelName = llm_model_name
+
+
+def parse_input_arguments(arguments: list[str]) -> Config:
+    input_file = ''
+    language = ''
+    model = ''
+
+    try:
+        opts, args = getopt.getopt(arguments, "hi:l:m:", ["ifile=", "lang=", "model="])
+    except getopt.GetoptError:
+        print(EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    for opt, arg in opts:
+        if opt == '-h':
+            print(EXPECTED_RUN_FORMAT)
+            sys.exit()
+        elif opt in ("-i", "--ifile"):
+            input_file = arg
+        elif opt in ("-l", "--lang"):
+            language = arg
+        elif opt in ("-m", "--model"):
+            model = arg
+
+    if not input_file:
+        logger.error("Input filename is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    else:
+        logger.info('Input file is %s', input_file)
+
+    if not language:
+        logger.warning("Language is not specified, fallback to Czech")
+        language = LANGUAGE_CZ
+    if language not in SUPPORTED_LANGUAGES:
+        logger.error(f"Unsupported language {language}, expected languages: {SUPPORTED_LANGUAGES}")
+        sys.exit(2)
+    logger.info('Language of summary is %s', language)
+
+    if not model:
+        logger.warning(f"Model is not specified, fallback to default {DEFAULT_MODEL_NAME}")
+        model = DEFAULT_MODEL_NAME
+
+    return Config(input_file, language, model)

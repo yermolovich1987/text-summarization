@@ -13,6 +13,7 @@ import time
 
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from helpers.file_operations import store_text_into_file
+from input.arguments import Config, parse_input_arguments
 from prompts import refine
 
 from docload.docloaders import load_and_split_documents_v2
@@ -20,11 +21,9 @@ from docload.docloaders import load_and_split_documents_v2
 from pathlib import Path
 
 import logging
-import sys, getopt
+import sys
 
 from datetime import datetime
-
-EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
 
 ###
 # Constant definitions below
@@ -32,13 +31,8 @@ EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, 
 TOKEN_MAX_SIZE = 2048
 CHUNK_SIZE = 2048  # 1024
 
-MODEL_NAME = "llama3.1"
-
 TRANSCRIPT_FOLDER = "./transcripts/"
 AUDIO_FOLDER = "./downloaded_files/"
-
-LANGUAGE_CZ = 'cz'
-LANGUAGE_EN = 'en'
 
 logger = logging.getLogger(__name__)
 
@@ -84,39 +78,14 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, model_name: 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
 
-    input_file = ''
-    language = ''
     argv = sys.argv[1:]
-    try:
-        opts, args = getopt.getopt(argv, "hi:l:", ["ifile=", "lang="])
-    except getopt.GetoptError:
-        print(EXPECTED_RUN_FORMAT)
-        sys.exit(2)
-    for opt, arg in opts:
-        if opt == '-h':
-            print(EXPECTED_RUN_FORMAT)
-            sys.exit()
-        elif opt in ("-i", "--ifile"):
-            input_file = arg
-        elif opt in ("-l", "--lang"):
-            language = arg
-
-    if not input_file:
-        logger.error("Input filename is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
-        sys.exit(2)
-    else:
-        logger.info('Input file is %s', input_file)
-
-    if not language:
-        logger.warning("Language is not specified, fallback to Czech")
-        language = LANGUAGE_CZ
-    logger.info('Language of summary is %s', language)
+    config: Config = parse_input_arguments(argv)
 
     program_start_time = datetime.now()
     logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
 
-    file_name = Path(input_file).stem
-    logger.info(f"===   Path to video file that will be processed: {input_file}")
+    file_name = Path(config.inputFile).stem
+    logger.info(f"===   Path to video file that will be processed: {config.inputFile}")
     logger.info(f"===   Extracted file name to process: {file_name}")
 
     extracted_meeting_audio_file = f'{AUDIO_FOLDER}{file_name}.mp3'
@@ -129,7 +98,7 @@ if __name__ == '__main__':
         logger.warning("Extracted audio is already existed, so skipping audio extraction process.")
     else:
         logger.info("Start audio extraction process.")
-        extract_audio_from_video_to_file(input_file, extracted_meeting_audio_file)
+        extract_audio_from_video_to_file(config.inputFile, extracted_meeting_audio_file)
 
     if Path(transcript_local_output_file).exists():
         logger.warning("Transcript file for current audio file already exists, so skipping transcript process.")
@@ -138,7 +107,7 @@ if __name__ == '__main__':
         transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
 
     # Start of the process of meeting summarization
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, MODEL_NAME)
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, config.llmModelName)
 
     program_end_time = datetime.now()
     logger.info(f'=== Finished whole summarization pipeline at : {program_end_time}')
