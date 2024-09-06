@@ -79,7 +79,7 @@ def generate_summary_via_staff_chain(path_to_file: str):
     # create the open-source embedding function
     embedding_function = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
 
-    path = './chroma'
+    path = '../chroma'
     settings = Settings(
         persist_directory=path,
         anonymized_telemetry=False

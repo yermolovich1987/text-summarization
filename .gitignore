@@ -174,3 +174,4 @@ downloaded_files/**
 transcripts/**
 llm_results/**
 translated_texts/**
+build/**

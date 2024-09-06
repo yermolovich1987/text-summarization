@@ -1,3 +1,4 @@
+import os
 import moviepy.editor as mp
 
 import whisper
@@ -7,8 +8,17 @@ from datetime import datetime
 
 from helpers.file_operations import store_text_into_file
 
+import logging
+
+WHISPER_MODEL = "large"
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
 
 def extract_audio_from_video_to_file(input_video_file: str, output_audio_file: str):
+    # Create directory if not exists.
+    os.makedirs(os.path.dirname(output_audio_file), exist_ok=True)
     # Load the video
     video = mp.VideoFileClip(input_video_file)
     # Extract the audio from the video
@@ -18,13 +28,14 @@ def extract_audio_from_video_to_file(input_video_file: str, output_audio_file: s
 
 def transcribe_audio(path_to_audio, path_to_output_file):
     start_time = datetime.now()
-    print(f'### Start time of video transcription: {start_time}')
-    model = whisper.load_model("large")
+    logger.info(f'### Start time of video transcription: {start_time}')
+
+    model = whisper.load_model(WHISPER_MODEL)
     result = model.transcribe(path_to_audio, verbose=True)
-    print(result["text"])
+
     end_time = datetime.now()
-    print(f'### End time of video transcription: {end_time}')
+    logger.info(f'### End time of video transcription: {end_time}')
     # find difference loop start and end time and display
     td = (end_time - start_time).total_seconds()
-    print(f"The time of execution of above program is : {td:.03f} s")
+    logger.info(f"The total time of video transcription process is : {td:.03f} s")
     store_text_into_file(path_to_output_file, result["text"])

@@ -1,0 +1,76 @@
+import sys, getopt
+import logging
+
+LANGUAGE_CZ = 'cz'
+LANGUAGE_EN = 'en'
+
+DEFAULT_LLM_MODEL_NAME = "llama3.1"
+DEFAULT_WHISPER_MODEL_NAME = "large"
+
+SUPPORTED_LANGUAGES = [LANGUAGE_CZ, LANGUAGE_EN]
+EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+
+class Config:
+    def __init__(self, input_file, summary_language, llm_model_name, whisper_model_name):
+        self.input_file = input_file
+        self.summary_language = summary_language
+        self.llm_model_name = llm_model_name
+        self.whisper_model_name = whisper_model_name
+
+    def is_english_summary(self):
+        return self.summary_language == LANGUAGE_EN
+
+
+def parse_input_arguments(arguments: list[str]) -> Config:
+    input_file = ''
+    language = ''
+    llm_model = ''
+    whisper_model = ''
+
+    try:
+        opts, args = getopt.getopt(arguments, "hi:l:m:w:", ["ifile=", "lang=", "llm_model=", "whisper_model="])
+    except getopt.GetoptError:
+        print(EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    for opt, arg in opts:
+        if opt == '-h':
+            print(EXPECTED_RUN_FORMAT)
+            sys.exit()
+        elif opt in ("-i", "--ifile"):
+            input_file = arg
+        elif opt in ("-l", "--lang"):
+            language = arg
+        elif opt in ("-m", "--llm_model"):
+            llm_model = arg
+        elif opt in ("-w", "--whisper_model"):
+            whisper_model = arg
+
+    if not input_file:
+        logger.error("Input filename is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
+        sys.exit(2)
+    else:
+        logger.info('Input file is %s', input_file)
+
+    if not language:
+        logger.warning("Language is not specified, fallback to Czech")
+        language = LANGUAGE_CZ
+    if language not in SUPPORTED_LANGUAGES:
+        logger.error(f"Unsupported language {language}, expected languages: {SUPPORTED_LANGUAGES}")
+        sys.exit(2)
+    logger.info('Language of summary is %s', language)
+
+    if not llm_model:
+        logger.warning(f"LLM model is not specified, fallback to default {DEFAULT_LLM_MODEL_NAME}")
+        llm_model = DEFAULT_LLM_MODEL_NAME
+    logger.info('LLM model is %s', llm_model)
+
+    if not whisper_model:
+        logger.warning(f"Whisper model is not specified, fallback to default {DEFAULT_WHISPER_MODEL_NAME}")
+        whisper_model = DEFAULT_WHISPER_MODEL_NAME
+    logger.info('Whisper model is %s', whisper_model)
+
+    return Config(input_file, language, llm_model, whisper_model)

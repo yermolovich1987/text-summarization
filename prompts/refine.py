@@ -192,6 +192,18 @@ NEW PART TO INCLUDE INTO SUMMARY: {text}
 FINAL SUMMARY:<|eot_id|>
 <|start_header_id|>assistant<|end_header_id|>"""
 
+REFINE_QUESTION_PROMPT_LLAMA_TEMPLATE_v1_CZECH = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+You are professional technical meeting minutes writer. 
+- Tone: formal
+- Format: Technical meeting summary
+- Length: 500 tokens maximum
+- Tasks:
+    -- highlight action items and owners
+    -- highlight the agreements
+    -- Use bullet points if needed<|eot_id|><|start_header_id|>user<|end_header_id|>
+Summarize part of the meeting transcript in CZECH LANGUAGE: {text}<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""
+
 REFINE_REFINE_PROMPT_LLAMA_TEMPLATE_v4_CZECH = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
 Act as a professional technical meeting minutes writer. Your job is to produce a new concise summary from the existing 
 summary of the previous meeting parts and new meeting recording part.
