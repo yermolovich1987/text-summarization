@@ -15,14 +15,21 @@ logging.basicConfig(level=logging.INFO)
 
 
 class Config:
-    def __init__(self, input_file, summary_language, llm_model_name, whisper_model_name):
+    def __init__(self, input_file, summary_language, llm_model_name, whisper_model_name, directory=''):
         self.input_file = input_file
         self.summary_language = summary_language
         self.llm_model_name = llm_model_name
         self.whisper_model_name = whisper_model_name
+        self.directory = directory
 
     def is_english_summary(self):
         return self.summary_language == LANGUAGE_EN
+
+    def is_directory_configured(self):
+        return len(self.directory) > 0
+
+    def is_file_configured(self):
+        return len(self.input_file) > 0
 
 
 def parse_input_arguments(arguments: list[str]) -> Config:
@@ -30,9 +37,11 @@ def parse_input_arguments(arguments: list[str]) -> Config:
     language = ''
     llm_model = ''
     whisper_model = ''
+    directory = ''
 
     try:
-        opts, args = getopt.getopt(arguments, "hi:l:m:w:", ["ifile=", "lang=", "llm_model=", "whisper_model="])
+        opts, args = getopt.getopt(arguments, "hi:l:m:w:d:",
+                                   ["ifile=", "lang=", "llm_model=", "whisper_model=", "directory="])
     except getopt.GetoptError:
         print(EXPECTED_RUN_FORMAT)
         sys.exit(2)
@@ -48,9 +57,11 @@ def parse_input_arguments(arguments: list[str]) -> Config:
             llm_model = arg
         elif opt in ("-w", "--whisper_model"):
             whisper_model = arg
+        elif opt in ("-d", "--directory"):
+            directory = arg
 
-    if not input_file:
-        logger.error("Input filename is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
+    if not input_file and not directory:
+        logger.error("Input filename or directory is required. The program run syntax: %s", EXPECTED_RUN_FORMAT)
         sys.exit(2)
     else:
         logger.info('Input file is %s', input_file)
@@ -73,4 +84,8 @@ def parse_input_arguments(arguments: list[str]) -> Config:
         whisper_model = DEFAULT_WHISPER_MODEL_NAME
     logger.info('Whisper model is %s', whisper_model)
 
-    return Config(input_file, language, llm_model, whisper_model)
+    if directory:
+        logger.info(f"Configured directory to track {directory}")
+        return Config(input_file, language, llm_model, whisper_model, directory)
+    else:
+        return Config(input_file, language, llm_model, whisper_model)

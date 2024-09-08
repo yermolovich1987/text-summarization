@@ -10,9 +10,6 @@ from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
 
-# using time module
-import time
-
 import input.arguments
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from helpers.file_operations import store_text_into_file
@@ -149,19 +146,21 @@ class MyEventHandler(FileSystemEventHandler):
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
 
-    # argv = sys.argv[1:]
-    # config: Config = parse_input_arguments(argv)
+    argv = sys.argv[1:]
+    config: Config = parse_input_arguments(argv)
 
-    # execute_once(config)
+    if config.is_file_configured():
+        execute_once(config)
 
-    event_handler = MyEventHandler('cz', input.arguments.DEFAULT_LLM_MODEL_NAME, 'large')
-    observer = Observer()
-    observer.schedule(event_handler, "./temp_folder", recursive=False)
-    observer.start()
-    try:
-        while True:
-            logger.info("--- Executing loop")
-            time.sleep(5)
-    finally:
-        observer.stop()
-        observer.join()
+    if config.is_directory_configured():
+        event_handler = MyEventHandler(config.summary_language, config.llm_model_name, config.whisper_model_name)
+        observer = Observer()
+        observer.schedule(event_handler, config.directory, recursive=False)
+        observer.start()
+        try:
+            while True:
+                logger.info("--- Executing loop")
+                time.sleep(5)
+        finally:
+            observer.stop()
+            observer.join()
