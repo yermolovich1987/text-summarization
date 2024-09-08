@@ -91,6 +91,9 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, config: Conf
 def execute_once(current_config: Config):
     program_start_time = datetime.now()
     logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
+    if Path(current_config.input_file).is_file():
+        raise Exception(f"Directory is passed instead of file {current_config.input_file}")
+
     file_name = Path(current_config.input_file).stem
     logger.info(f"===   Path to video file that will be processed: {current_config.input_file}")
     logger.info(f"===   Extracted file name to process: {file_name}")
