@@ -28,6 +28,14 @@ To run the final version of the program execute the next command in the root fol
 python meeting_summarization_flow.py -i {path_to_file_with_meeting_recording}
 ```
 
+Other optional arguments that can b passed to the program:
+```
+-l => specify the language of the generated summary, can be either 'cz' for Czech Language or 'en' for English. Default to Czech.
+-m => LLM model name to use (should be the name supported by Ollama). Default to llama3.1.
+-w => Whisper model to use (should be the name supported by Whisper). Default to large.
+-d => specify the directory to track new files in; can be used with or without -i flag.
+```
+
 ## Additional notes
 * Current version of program stores the intermediate steps results on the disc in the next folders (which are not cleaned up automatically)
   * downloaded_files - video files extracted from audio in the mp3 format.
