@@ -42,6 +42,7 @@ CHUNK_SIZE = 2048  # 1024
 TRANSCRIPT_FOLDER = "./transcripts/"
 AUDIO_FOLDER = "./downloaded_files/"
 PROCESSED_FILES_DIRECTORY_SUFFIX = "/processed"
+FAILED_FILES_DIRECTORY_SUFFIX = "/failed"
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, config: Conf
 def execute_once(current_config: Config):
     program_start_time = datetime.now()
     logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
-    if Path(current_config.input_file).is_file():
+    if not Path(current_config.input_file).is_file():
         raise Exception(f"Directory is passed instead of file {current_config.input_file}")
 
     file_name = Path(current_config.input_file).stem
@@ -131,12 +132,17 @@ class MyEventHandler(FileSystemEventHandler):
         file_directory = Path(event.src_path).parent.name
         print(f"File name {file_name}")
         print(f"File directory {file_directory}")
-        new_directory = file_directory + PROCESSED_FILES_DIRECTORY_SUFFIX
+        success_directory = file_directory + PROCESSED_FILES_DIRECTORY_SUFFIX
+        failed_directory = file_directory + FAILED_FILES_DIRECTORY_SUFFIX
 
-        execute_once(Config(event.src_path, self.summary_language, self.llm_model_name, self.whisper_model_name))
-
-        os.makedirs(new_directory, exist_ok=True)
-        os.rename(event.src_path, new_directory + "/" + file_name)
+        try:
+            execute_once(Config(event.src_path, self.summary_language, self.llm_model_name, self.whisper_model_name))
+            os.makedirs(success_directory, exist_ok=True)
+            os.rename(event.src_path, success_directory + "/" + file_name)
+        except Exception:
+            logging.exception("Error occurred during file processing, moving it to failed folder")
+            os.makedirs(failed_directory, exist_ok=True)
+            os.rename(event.src_path, failed_directory + "/" + file_name)
 
 
 # Press the green button in the gutter to run the script.
