@@ -10,7 +10,6 @@ from langchain_core.prompts import PromptTemplate
 
 from langchain.chains.summarize import load_summarize_chain
 
-import input.arguments
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from helpers.file_operations import store_text_into_file
 from input.arguments import Config, parse_input_arguments
@@ -27,7 +26,7 @@ from datetime import datetime
 
 import time
 
-from watchdog.events import FileSystemEvent, FileSystemEventHandler, FileCreatedEvent
+from watchdog.events import FileSystemEventHandler, FileCreatedEvent
 from watchdog.observers import Observer
 
 ###
@@ -124,11 +123,9 @@ class MyEventHandler(FileSystemEventHandler):
         self.whisper_model_name = whisper_model_name
 
     def on_created(self, event: FileCreatedEvent) -> None:
-        print(event)
-        file_name = Path(event.src_path).stem
+        file_name = Path(event.src_path).name
         file_directory = Path(event.src_path).parent.name
-        print(f"File name {file_name}")
-        print(f"File directory {file_directory}")
+        logger.info(f"Start processing of the new file {file_name} in directory {file_directory}")
         success_directory = file_directory + PROCESSED_FILES_DIRECTORY_SUFFIX
         failed_directory = file_directory + FAILED_FILES_DIRECTORY_SUFFIX
 
@@ -159,7 +156,6 @@ if __name__ == '__main__':
         observer.start()
         try:
             while True:
-                logger.info("--- Executing loop")
                 time.sleep(5)
         finally:
             observer.stop()
