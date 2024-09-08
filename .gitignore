@@ -175,3 +175,4 @@ transcripts/**
 llm_results/**
 translated_texts/**
 build/**
+temp_folder/**

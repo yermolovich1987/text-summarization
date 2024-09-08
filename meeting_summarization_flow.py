@@ -1,6 +1,8 @@
 ###
 #   This file contains the implementation of the final document summarization flow.
 ###
+import os
+
 from langchain_ollama import OllamaLLM
 from langchain.globals import set_verbose, set_debug
 
@@ -11,6 +13,7 @@ from langchain.chains.summarize import load_summarize_chain
 # using time module
 import time
 
+import input.arguments
 from docload.audio_extractors import extract_audio_from_video_to_file, transcribe_audio
 from helpers.file_operations import store_text_into_file
 from input.arguments import Config, parse_input_arguments
@@ -25,6 +28,11 @@ import sys
 
 from datetime import datetime
 
+import time
+
+from watchdog.events import FileSystemEvent, FileSystemEventHandler, FileCreatedEvent
+from watchdog.observers import Observer
+
 ###
 # Constant definitions below
 ###
@@ -33,6 +41,7 @@ CHUNK_SIZE = 2048  # 1024
 
 TRANSCRIPT_FOLDER = "./transcripts/"
 AUDIO_FOLDER = "./downloaded_files/"
+PROCESSED_FILES_DIRECTORY_SUFFIX = "/processed"
 
 logger = logging.getLogger(__name__)
 
@@ -79,42 +88,71 @@ def generate_summary_via_refine_chain_with_model(path_to_file: str, config: Conf
     logger.info(f"=== The time of execution of summarization process : {summarization_time_seconds:.03f} s")
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
-
-    argv = sys.argv[1:]
-    config: Config = parse_input_arguments(argv)
-
+def execute_once(current_config: Config):
     program_start_time = datetime.now()
     logger.info(f"Started execution of the whole meeting summarization pipeline at {program_start_time}.")
-
-    file_name = Path(config.input_file).stem
-    logger.info(f"===   Path to video file that will be processed: {config.input_file}")
+    file_name = Path(current_config.input_file).stem
+    logger.info(f"===   Path to video file that will be processed: {current_config.input_file}")
     logger.info(f"===   Extracted file name to process: {file_name}")
-
     extracted_meeting_audio_file = f'{AUDIO_FOLDER}{file_name}.mp3'
     logger.info(f"===   Path to extracted file: {extracted_meeting_audio_file}")
-
     transcript_local_output_file = f"{TRANSCRIPT_FOLDER}{file_name}.txt"
     logger.info(f"===   Path to file with full transcript of meeting: {transcript_local_output_file}")
-
     if Path(extracted_meeting_audio_file).exists():
         logger.warning("Extracted audio is already existed, so skipping audio extraction process.")
     else:
         logger.info("Start audio extraction process.")
-        extract_audio_from_video_to_file(config.input_file, extracted_meeting_audio_file)
-
+        extract_audio_from_video_to_file(current_config.input_file, extracted_meeting_audio_file)
     if Path(transcript_local_output_file).exists():
         logger.warning("Transcript file for current audio file already exists, so skipping transcript process.")
     else:
         logger.info("Start transcription process with Whisper model.")
         transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
-
     # Start of the process of meeting summarization
-    generate_summary_via_refine_chain_with_model(transcript_local_output_file, config)
-
+    generate_summary_via_refine_chain_with_model(transcript_local_output_file, current_config)
     program_end_time = datetime.now()
     logger.info(f'=== Finished whole summarization pipeline at : {program_end_time}')
     total_program_time_seconds = (program_end_time - program_start_time).total_seconds()
     logger.info(f"=== The time of execution of full summarization pipeline is : {total_program_time_seconds:.03f} s")
+
+
+class MyEventHandler(FileSystemEventHandler):
+    def __init__(self, summary_language, llm_model_name, whisper_model_name):
+        self.summary_language = summary_language
+        self.llm_model_name = llm_model_name
+        self.whisper_model_name = whisper_model_name
+
+    def on_created(self, event: FileCreatedEvent) -> None:
+        print(event)
+        file_name = Path(event.src_path).stem
+        file_directory = Path(event.src_path).parent.name
+        print(f"File name {file_name}")
+        print(f"File directory {file_directory}")
+        new_directory = file_directory + PROCESSED_FILES_DIRECTORY_SUFFIX
+
+        execute_once(Config(event.src_path, self.summary_language, self.llm_model_name, self.whisper_model_name))
+
+        os.makedirs(new_directory, exist_ok=True)
+        os.rename(event.src_path, new_directory + "/" + file_name)
+
+
+# Press the green button in the gutter to run the script.
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
+
+    # argv = sys.argv[1:]
+    # config: Config = parse_input_arguments(argv)
+
+    # execute_once(config)
+
+    event_handler = MyEventHandler('cz', input.arguments.DEFAULT_LLM_MODEL_NAME, 'large')
+    observer = Observer()
+    observer.schedule(event_handler, "./temp_folder", recursive=False)
+    observer.start()
+    try:
+        while True:
+            logger.info("--- Executing loop")
+            time.sleep(5)
+    finally:
+        observer.stop()
+        observer.join()
