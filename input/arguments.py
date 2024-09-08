@@ -8,7 +8,7 @@ DEFAULT_LLM_MODEL_NAME = "llama3.1"
 DEFAULT_WHISPER_MODEL_NAME = "large"
 
 SUPPORTED_LANGUAGES = [LANGUAGE_CZ, LANGUAGE_EN]
-EXPECTED_RUN_FORMAT = 'test.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
+EXPECTED_RUN_FORMAT = 'meeting_summarization_flow.py -i <inputfile> -l <language_of_summary(en or cz, default to cz)>'
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
