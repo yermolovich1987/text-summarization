@@ -16,13 +16,16 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
-def extract_audio_from_video_to_file(input_video_file: str, output_audio_file: str):
+def extract_audio_from_video_to_file(input_media_file: str, output_audio_file: str):
     # Create directory if not exists.
     os.makedirs(os.path.dirname(output_audio_file), exist_ok=True)
     # Load the video
-    video = mp.VideoFileClip(input_video_file)
-    # Extract the audio from the video
-    audio_file = video.audio
+    try:
+        media = mp.VideoFileClip(input_media_file)
+    except KeyError:
+        media = mp.AudioFileClip(input_media_file)
+    # Extract the audio from the video, or simply convert audio to expected format
+    audio_file = media.audio
     audio_file.write_audiofile(filename=output_audio_file, verbose=True)
 
 
