@@ -31,8 +31,10 @@ def transcribe_audio(path_to_audio, path_to_output_file, whisper_model_name):
     start_time = datetime.now()
     logger.info(f'### Start time of video transcription: {start_time}')
 
-    model = whisper.load_model(whisper_model_name)
-    result = model.transcribe(path_to_audio, verbose=True, language='czech')
+    model = whisper.load_model(whisper_model_name, device="cpu")
+    options = {"task": "transcribe", "fp16": False, 'no_speech_threshold': 0.1,
+               "condition_on_previous_text": False, "logprob_threshold": -1.00, "without_timestamps": True}
+    result = model.transcribe(path_to_audio, verbose=True, language='czech', **options)
 
     end_time = datetime.now()
     logger.info(f'### End time of video transcription: {end_time}')
