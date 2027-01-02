@@ -107,7 +107,7 @@ def execute_once(current_config: Config):
         logger.warning("Transcript file for current audio file already exists, so skipping transcript process.")
     else:
         logger.info("Start transcription process with Whisper model.")
-        transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file)
+        transcribe_audio(extracted_meeting_audio_file, transcript_local_output_file, current_config.whisper_model_name)
     # Start of the process of meeting summarization
     generate_summary_via_refine_chain_with_model(transcript_local_output_file, current_config)
     program_end_time = datetime.now()
